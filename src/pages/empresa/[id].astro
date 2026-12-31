@@ -101,7 +101,7 @@ for (const c of casos) if (c.revision > modificada) modificada = c.revision
         <ul>
           {cercanos.map((c) => (
             <li>
-              <a href={enlace(`/empresa/${c.empresa}/`)}>{c.nombre}</a> · {fecha(c.fecha, false, ca)} · {c.resumen}
+              <a href={enlace(`/empresa/${c.empresa}/`)}>{c.nombre}</a> · {fecha(c.fecha, false, ca, en)} · {c.resumen}
             </li>
           ))}
         </ul>

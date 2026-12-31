@@ -22,12 +22,12 @@ import { enCa, sinIdioma, idioma } from './data/idioma'
 import { sinResultados } from './data/sin-resultados'
 import { conMarca } from './data/textos'
 
-const { ca, enlace } = idioma(location)
+const { ca, en, enlace } = idioma(location)
 const inicio = enlace('/')
 const cambio = document.querySelector<HTMLAnchorElement>('#idioma')!
 function actualizarIdioma(url: string) {
   const es = sinIdioma(url)
-  cambio.href = ca ? es : enCa(es)
+  cambio.href = en ? enEn(es) : ca ? enCa(es) : es
 }
 const buscador = document.querySelector<HTMLFormElement>('#buscador')!
 const campo = <T extends HTMLElement>(id: string) => buscador.querySelector<T>('#' + id)!

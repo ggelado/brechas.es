@@ -6,7 +6,7 @@ import { descartar, detallar, estaSinConfirmar, estaSinDetallar } from '../data/
 import type { Dato } from '../data/guias'
 import { idioma } from '../data/idioma'
 
-const { ca, t } = idioma(Astro.url)
+const { ca, en, t } = idioma(Astro.url)
 interface Props {
   original: string
   texto: string
@@ -14,7 +14,7 @@ interface Props {
   destacados: string[]
 }
 const { texto, original, expuestos, destacados } = Astro.props
-const cruzables = datosCruzables(ca)
+const cruzables = datosCruzables(ca, en)
 // Los iconos se deducen del mismo original en ambos idiomas, incluidas las exclusiones.
 
 const sinConfirmar = estaSinConfirmar(original)

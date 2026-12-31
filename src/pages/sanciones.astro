@@ -12,7 +12,7 @@ import { idioma } from '../data/idioma'
 
 const { ca, en, t, enlace } = idioma(Astro.url)
 export const prerender = true
-const { brechas } = registro(ca)
+const { brechas } = registro(ca, en)
 
 const autoridades: Record<string, string> = {
   AEPD: t('Agencia Española de Protección de Datos', 'Agència Espanyola de Protecció de Dades', 'Spanish Data Protection Agency'),

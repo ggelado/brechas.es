@@ -27,53 +27,57 @@ const casos = (dato: (typeof datos)[number]) => brechas.filter((b) => b.expuesto
   <article>
     <a class="back" href={enlace('/')}>
       <Icon name="back" />
-      {t('Portada', 'Inici')}
+      {t('Portada', 'Inici', 'Home')}
     </a>
-    <h1>{t('Qué hacer si se han filtrado tus datos', 'Què pots fer si s’han filtrat les teves dades')}</h1>
+    <h1>{t('Qué hacer si se han filtrado tus datos', 'Què pots fer si s’han filtrat les teves dades', 'What to do if your data has been leaked')}</h1>
     <p>
       {t(
         'Depende de qué haya salido. Elige el dato y sigue los pasos por orden: los primeros son los más urgentes.',
         'Depèn de què s’hagi filtrat. Tria la dada i segueix els passos per ordre. Els primers són els més urgents.',
+        'Depends on what leaked. Choose the data and follow the steps in order: the first ones are the most urgent.',
       )}
     </p>
     <ul class="lista-guias">
       {datos.map((d) => (
         <li>
           <a href={enlace(datosConGuia[d].ruta)}>
-            <strong>{nombreDato(d, ca)}</strong>
+            <strong>{nombreDato(d, ca, false, en)}</strong>
             <span>
-              {t('Aparece en', 'Apareix en')} {casos(d)} {casos(d) === 1 ? t('brecha','bretxa') : t('brechas','bretxes')} {t('del registro','del registre')}
+              {t('Aparece en', 'Apareix en', 'Appears in')} {casos(d)} {casos(d) === 1 ? t('brecha','bretxa', 'breach') : t('brechas','bretxes', 'breaches')} {t('del registro','del registre', 'of the registry')}
             </span>
             <Icon name="arrow" />
           </a>
         </li>
       ))}
     </ul>
-    <h2>{t('En cualquier caso', 'En qualsevol cas')}</h2>
+    <h2>{t('En cualquier caso', 'En qualsevol cas', 'In any case')}</h2>
     <ul>
       <li>
-        <strong>{t('Comprueba el aviso.', 'Comprova l’avís.')}</strong> {t(
+        <strong>{t('Comprueba el aviso.', 'Comprova l’avís.', 'Check the notice.')}</strong> {t(
           'Los estafadores también envían correos falsos sobre brechas reales. No pulses sus enlaces: entra tú en la web de la empresa o búscala en',
           'Els estafadors també envien correus falsos sobre bretxes reals. No premis els enllaços. Entra directament al web de l’empresa o busca-la',
+          'Scammers also send fake emails about real breaches. Do not click their links: go to the company website yourself or search for it',
         )}{' '}
-        <a href={enlace('/brechas/')}>{t('el registro','al registre')}</a>.
+        <a href={enlace('/brechas/')}>{t('el registro','al registre', 'the registry')}</a>.
       </li>
       <li>
-        <strong>{t('Guárdalo.', 'Desa’l.')}</strong> {t(
+        <strong>{t('Guárdalo.', 'Desa’l.', 'Keep it.')}</strong> {t(
           'Sirve como prueba si alguien usa tus datos más adelante.',
           'Et servirà de prova si algú fa servir les teves dades més endavant.',
+          'It serves as proof if someone uses your data later on.',
         )}
       </li>
       <li>
-        <strong>{t('No te fíes de las prisas.', 'No et refiïs de les presses.')}</strong> {t(
+        <strong>{t('No te fíes de las prisas.', 'No et refiïs de les presses.', 'Don’t trust the rush.')}</strong> {t(
           'Los datos filtrados se siguen usando meses o años después, así que las llamadas y los mensajes falsos pueden llegar más tarde.',
           'Les dades filtrades es continuen fent servir mesos o anys després. Les trucades i els missatges falsos poden arribar més endavant.',
+          'Leaked data continues to be used months or years later, so calls and fake messages can arrive later.',
         )}
       </li>
       <li>
-        <strong>{t('Pide ayuda.', 'Demana ajuda.')}</strong> {t('Llama al', 'Truca al')} <a href="tel:017">017</a>, la{' '}
+        <strong>{t('Pide ayuda.', 'Demana ajuda.', 'Ask for help.')}</strong> {t('Llama al', 'Truca al', 'Call')} <a href="tel:017">017</a>, la{' '}
         <Externo href="https://www.incibe.es/linea-de-ayuda-en-ciberseguridad">
-          {t('línea gratuita de INCIBE', 'línia gratuïta de l’INCIBE')}
+          {t('línea gratuita de INCIBE', 'línia gratuïta de l’INCIBE', 'INCIBE free helpline')}
         </Externo>.
       </li>
     </ul>
@@ -82,6 +86,7 @@ const casos = (dato: (typeof datos)[number]) => brechas.filter((b) => b.expuesto
       {t(
         'Mira las brechas de las empresas de las que eres cliente',
         'Mira les bretxes de les empreses de les quals ets client',
+        'See the breaches of the companies you are a customer of',
       )} <Icon name="arrow" />
     </a>
   </article>

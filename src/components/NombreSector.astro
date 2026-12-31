@@ -5,9 +5,10 @@ import { icons } from '../data/iconos'
 interface Props {
   sector: string
   ca: boolean
+  en: boolean
 }
 
-const { sector, ca } = Astro.props
+const { sector, ca, en } = Astro.props
 // El registro conserva las mismas claves de sector en ambos idiomas.
 const dibujos: Record<string, string> = {
   Comercio: 'M5.2 7.5h13.6l1.5 11.6a1.7 1.7 0 0 1-1.7 1.9H5.4a1.7 1.7 0 0 1-1.7-1.9ZM8.5 10V6.2a3.5 3.5 0 0 1 7 0V10',
@@ -36,5 +37,5 @@ const dibujos: Record<string, string> = {
     stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
     <path d={dibujos[sector] ?? icons.sector} />
   </svg>
-  {sectorLocal(sector, ca)}
+  {sectorLocal(sector, ca, en)}
 </span>

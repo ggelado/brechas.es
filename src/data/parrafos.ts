@@ -10,9 +10,9 @@ export function resaltar(parrafo: string, destacados: string[]): string[] {
 }
 
 /** Reparte un texto largo en párrafos sin partir ninguna frase. */
-export function parrafos(texto: string, ca = false): string[] {
+export function parrafos(texto: string, ca = false, en = false): string[] {
   if (texto.length <= maximo) return [texto]
-  const frases = new Intl.Segmenter(ca ? 'ca' : 'es', { granularity: 'sentence' }).segment(texto)
+  const frases = new Intl.Segmenter(en ? 'en' : ca ? 'ca' : 'es', { granularity: 'sentence' }).segment(texto)
   const partes: string[] = []
   for (const { segment } of frases) {
     const ultima = partes.at(-1)

@@ -68,7 +68,7 @@ const veces = vecesAnterior(portadaAepd.totalActual, portadaAepd.totalPrevio)
       <h3>{t('Cómo se producen', 'Com es produeixen', 'How they occur')}</h3>
       <p class="aclaracion">{t(
         `Las cinco vías más citadas en ${mes}`,
-        `Les cinc vies més citades durant el mes ${deMes(mes, ca)}`,
+        `Les cinc vies més citades durant el mes ${deMes(mes, ca, en)}`,
         `The five most cited channels in ${mes}`,
       )}.</p>
       <Barras datos={medios} total={formulario} />
@@ -94,7 +94,7 @@ const veces = vecesAnterior(portadaAepd.totalActual, portadaAepd.totalPrevio)
     {t('Ver todas las estadísticas', 'Consulta totes les estadístiques', 'View all statistics')} <Icon name="arrow" size={17} />
   </a>
   <p class="fuente">
-    <Externo href={url}>{t(`Fuente: informe de la AEPD de ${mes}`, `Informe de l’AEPD del mes ${deMes(mes, ca)}`, `Source: AEPD report of ${mes}`)} (PDF)</Externo>
+    <Externo href={url}>{t(`Fuente: informe de la AEPD de ${mes}`, `Informe de l’AEPD del mes ${deMes(mes, ca, en)}`, `Source: AEPD report of ${mes}`)} (PDF)</Externo>
     <a href={descargas.csv} download>
       {t('Descargar CSV', 'Descarrega el CSV', 'Download CSV')}
     </a>

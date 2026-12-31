@@ -239,13 +239,13 @@ export function resumirHistorial(
   if (ca) {
     const article = articleCatala(nombre)
     const entitat = article.charAt(0).toUpperCase() + article.slice(1) + nombre
-    const ultima = fecha(ultimo.fecha, false, ca)
+    const ultima = fecha(ultimo.fecha, false, ca, en)
     if (casos.length === 1)
       return `${entitat} registra una bretxa documentada, amb avís ${articleData(ultimo.fecha, 'de')}${ultima} i risc estimat ${riesgo}.`
     const niveles = casos.every((c) => c.riesgo === ultimo.riesgo)
       ? `${casos.length === 2 ? 'totes dues' : 'totes'} de risc ${riesgo}`
       : porRiesgo(casos, ca)
-    return `${entitat} registra ${casos.length} bretxes documentades entre ${articleData(casos.at(-1)!.fecha)}${fecha(casos.at(-1)!.fecha, false, ca)} i ${articleData(ultimo.fecha)}${ultima}: ${niveles}.`
+    return `${entitat} registra ${casos.length} bretxes documentades entre ${articleData(casos.at(-1)!.fecha)}${fecha(casos.at(-1)!.fecha, false, ca, en)} i ${articleData(ultimo.fecha)}${ultima}: ${niveles}.`
   }
   if (casos.length === 1)
     return `${nombre} registra 1 brecha documentada, con aviso del ${fecha(ultimo.fecha)} y riesgo estimado ${riesgo}.`

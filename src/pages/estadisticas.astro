@@ -91,7 +91,7 @@ const description = t(
       <figure class="grafica">
         <h3>{t('Notificaciones recibidas', 'Notificacions rebudes', 'Notifications received')}</h3>
         <p class="aclaracion">
-          {t('Bajo cada año, su total.', 'Sota cada any, el total.')} {year} {t(`llega hasta ${mesSolo}`, `inclou dades fins al mes ${deMes(mesSolo, ca, en)}`, `includes data until month ${mesSolo}`)}.
+          {t('Bajo cada año, su total.', 'Sota cada any, el total.', 'Under each year, its total.')} {year} {t(`llega hasta ${mesSolo}`, `inclou dades fins al mes ${deMes(mesSolo, ca, en)}`, `includes data until month ${mesSolo}`)}.
         </p>
         <Columnas
           serie={notificaciones}
@@ -352,7 +352,7 @@ const description = t(
       <ul class="informes">
         {informes.map((informe) => (
           <li>
-            <Externo href={informe.url}>{nombreMes(informe.mes, 'largo', ca)}</Externo>
+            <Externo href={informe.url}>{nombreMes(informe.mes, 'largo', ca, en)}</Externo>
           </li>
         ))}
       </ul>

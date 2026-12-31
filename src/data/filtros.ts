@@ -112,9 +112,9 @@ export function describir(
       .join(' ')
   if (ca)
     return [
-      riesgo && 'de risc ' + nivel(riesgo, ca).toLowerCase(),
+      riesgo && 'de risc ' + nivel(riesgo, ca, en).toLowerCase(),
       anio && 'del ' + anio,
-      nombre && 'del sector ' + sectorLocal(nombre, ca),
+      nombre && 'del sector ' + sectorLocal(nombre, ca, en),
       categoria && 'amb ' + categoria.conCa,
       reiteradas && (vista === 'brechas' ? 'en entitats amb diversos casos' : 'en més d’una ocasió'),
     ]
@@ -191,7 +191,7 @@ export function resumirLista(
   if (en && brechas.length === 1)
     return `This list has 1 breach at ${nivel(ultima.riesgo, ca, en).toLowerCase()} risk: ${reciente}.`
   if (ca && brechas.length === 1)
-    return `Aquesta llista recull 1 bretxa de risc ${nivel(ultima.riesgo, ca).toLowerCase()}: la ${reciente}.`
+    return `Aquesta llista recull 1 bretxa de risc ${nivel(ultima.riesgo, ca, en).toLowerCase()}: la ${reciente}.`
   if (brechas.length === 1)
     return `Esta lista recoge 1 brecha de riesgo ${ultima.riesgo.toLowerCase()}: la ${reciente}.`
   const mayores = [...casos.values()]

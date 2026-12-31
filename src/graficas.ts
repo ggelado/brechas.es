@@ -1,5 +1,6 @@
 const ca = document.documentElement.lang === 'ca'
-const formatoMes = new Intl.DateTimeFormat(ca ? 'ca-ES' : 'es-ES', {
+const en = document.documentElement.lang === 'en'
+const formatoMes = new Intl.DateTimeFormat(en ? 'en-GB' : ca ? 'ca-ES' : 'es-ES', {
   timeZone: 'UTC',
   month: 'long',
   year: 'numeric',

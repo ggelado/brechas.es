@@ -26,30 +26,30 @@ const lista = ruta('brechas', { anio }, ca, en)
 const resumen = enlace('/2026/resumen.png')
 const ultimo = a.ultimoAviso!
 const mesPico = a.meses.findIndex((mes) => mes.length === a.maximo)
-const mesLargo = new Intl.DateTimeFormat(lang + '-ES', { month: 'long', timeZone: 'UTC' })
+const mesLargo = new Intl.DateTimeFormat(en ? 'en-GB' : lang + '-ES', { month: 'long', timeZone: 'UTC' })
 const meses = a.meses.map((casos, i) => {
   const nombre = mesLargo.format(new Date(Date.UTC(Number(anio), i, 1)))
   const n = casos.length
-  const unidad = n === 1 ? t('aviso', 'avís') : 'avisos'
-  const texto = unidad + t(' en ', /^[aeiou]/.test(nombre) ? ' a l’' : ' al ') + nombre
+  const unidad = n === 1 ? t('aviso', 'avís', 'notice') : 'avisos'
+  const texto = unidad + t(' en ', /^[aeiou]/.test(nombre) ? ' a l’' : ' al ', ' in ') + nombre
   return { nombre, casos, etiqueta: n + ' ' + unidad, texto, n }
 })
 const plazos = [
-  { nombre: t('Desde la detección', 'Des de la detecció'), ...a.deteccion },
-  { nombre: t('Desde el incidente', 'Des de l’incident'), ...a.incidente },
+  { nombre: t('Desde la detección', 'Des de la detecció', 'From detection'), ...a.deteccion },
+  { nombre: t('Desde el incidente', 'Des de l’incident', 'From incident'), ...a.incidente },
 ]
 const numero = (n: number) => n.toLocaleString(lang + '-ES')
 const identificacion = a.categorias.find((d) => d.dato === 'dni')!.cantidad
 const alto = a.niveles[0].cantidad + a.niveles[1].cantidad
 const capitulos = [
-  t('Portada', 'Portada'),
-  t('Mes a mes', 'Mes a mes'),
-  t('Sectores', 'Sectors'),
-  t('Riesgo', 'Risc'),
-  t('Datos personales', 'Dades personals'),
-  t('El efecto en cadena', 'L’efecte en cadena'),
-  t('Tiempo de aviso', 'Temps d’avís'),
-  t('Resumen', 'Resum'),
+  t('Portada', 'Portada', 'Cover'),
+  t('Mes a mes', 'Mes a mes', 'Month by month'),
+  t('Sectores', 'Sectors', 'Sectors'),
+  t('Riesgo', 'Risc', 'Risk'),
+  t('Datos personales', 'Dades personals', 'Personal data'),
+  t('El efecto en cadena', 'L’efecte en cadena', 'The knock-on effect'),
+  t('Tiempo de aviso', 'Temps d’avís', 'Notice time'),
+  t('Resumen', 'Resum', 'Summary'),
 ]
 const marcas = [...new Map(a.yotpo.map((b) => [b.empresa, b])).values()]
 const giro = 225
@@ -188,7 +188,7 @@ const titulo = t('La huella de 2026', 'L’empremta del 2026', 'The 2026 footpri
             {ca ? 'En ' + alto + ' dels ' + a.total + ' avisos, el risc estimat és alt o molt alt.'
               : 'En ' + alto + ' de los ' + a.total + ' avisos, el riesgo estimado es alto o muy alto.'}
           </p>
-          <div class="clave-riesgos" role="group" aria-label={t('Resaltar un nivel de riesgo', 'Ressalta un nivell de risc')}>
+          <div class="clave-riesgos" role="group" aria-label={t('Resaltar un nivel de riesgo', 'Ressalta un nivell de risc', 'Highlight a risk level')}>
             {a.niveles.map(({riesgo, cantidad}, i) => (
               <button type="button" data-nivel={i} aria-pressed="false" disabled>
                 <svg width="13" height="13" aria-hidden="true"><circle cx="6.5" cy="6.5" r="6.5" fill={tintas[i]} /></svg>
@@ -412,7 +412,7 @@ const titulo = t('La huella de 2026', 'L’empremta del 2026', 'The 2026 footpri
     </a>
   </dialog>
   <template id="cerrar-anual">
-    <button class="redondo cerrar-anual" type="button" aria-label={t('Cerrar', 'Tanca')}><Icon name="cerrar" size={21} /></button>
+    <button class="redondo cerrar-anual" type="button" aria-label={t('Cerrar', 'Tanca', 'Close')}><Icon name="cerrar" size={21} /></button>
   </template>
   <script src="../anuario.ts"></script>
 </Layout>

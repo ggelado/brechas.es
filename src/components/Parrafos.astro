@@ -2,7 +2,7 @@
 import { idioma } from '../data/idioma'
 import { parrafos, resaltar } from '../data/parrafos'
 
-const { ca } = idioma(Astro.url)
+const { ca, en } = idioma(Astro.url)
 interface Props {
   texto: string
   destacados: string[]
@@ -10,6 +10,6 @@ interface Props {
 const { texto, destacados } = Astro.props
 ---
 
-{parrafos(texto, ca).map((parrafo) => (
+{parrafos(texto, ca, en).map((parrafo) => (
   <p>{resaltar(parrafo, destacados).map((parte, i) => (i % 2 ? <strong>{parte}</strong> : parte))}</p>
 ))}

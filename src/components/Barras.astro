@@ -4,7 +4,7 @@ import Bandera from './Bandera.astro'
 import { numero, porcentaje } from '../data/aepd-formato'
 import { idioma } from '../data/idioma'
 
-const { ca } = idioma(Astro.url)
+const { ca, en } = idioma(Astro.url)
 interface Props {
   datos: [string, number][]
   total: number

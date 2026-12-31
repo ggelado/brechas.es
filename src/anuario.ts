@@ -1,6 +1,6 @@
 import { elegirIdioma } from './data/idioma'
 
-const t = elegirIdioma(document.documentElement.lang === 'ca')
+const t = elegirIdioma(document.documentElement.lang === 'ca', document.documentElement.lang === 'en')
 const porId = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T
 const botones = (selector: string) => [...document.querySelectorAll<HTMLButtonElement>(selector)]
 const escenas = [...document.querySelectorAll<HTMLElement>('#escenas > section')]
@@ -25,7 +25,7 @@ function pausar() {
   clearTimeout(reloj)
   reloj = undefined
   reproducir.setAttribute('aria-pressed', 'false')
-  reproducir.setAttribute('aria-label', t('Reproducir', 'Reprodueix'))
+  reproducir.setAttribute('aria-label', t('Reproducir', 'Reprodueix', 'Play'))
   mandos.classList.remove('en-marcha')
 }
 
@@ -33,7 +33,7 @@ function iniciar() {
   pausar()
   if (pagina === ultima) mostrar(0)
   reproducir.setAttribute('aria-pressed', 'true')
-  reproducir.setAttribute('aria-label', t('Pausar', 'Pausa'))
+  reproducir.setAttribute('aria-label', t('Pausar', 'Pausa', 'Pause'))
   mandos.classList.add('en-marcha')
   reloj = window.setTimeout(() => {
     mostrar(pagina + 1)
@@ -64,7 +64,7 @@ function mostrar(destino: number, inicial = false) {
   anterior.disabled = pagina === 0
   siguiente.setAttribute(
     'aria-label',
-    pagina === ultima ? t('Volver a empezar', 'Torna a començar') : t('Siguiente', 'Següent'),
+    pagina === ultima ? t('Volver a empezar', 'Torna a començar', 'Start over') : t('Siguiente', 'Següent', 'Next'),
   )
   siguiente.classList.toggle('repetir', pagina === ultima)
   const hash = pagina ? '#' + escena.id : ''
@@ -234,11 +234,11 @@ for (const boton of botones('[data-dialogo]')) {
 porId('copiar').addEventListener('click', async () => {
   try {
     await navigator.clipboard.writeText(url.value)
-    confirmacion.textContent = t('Enlace copiado', 'Enllaç copiat')
+    confirmacion.textContent = t('Enlace copiado', 'Enllaç copiat', 'Link copied')
   } catch {
     url.focus()
     url.select()
-    confirmacion.textContent = t('Copia el enlace seleccionado.', 'Copia l’enllaç seleccionat.')
+    confirmacion.textContent = t('Copia el enlace seleccionado.', 'Copia l’enllaç seleccionat.', 'Copy the selected link.')
   }
 })
 const nativo = porId('nativo')
@@ -249,7 +249,7 @@ if (typeof navigator.share === 'function') {
       await navigator.share({ title: document.title, url: url.value })
     } catch (e) {
       if ((e as Error).name !== 'AbortError')
-        confirmacion.textContent = t('Puedes copiar el enlace.', 'Pots copiar l’enllaç.')
+        confirmacion.textContent = t('Puedes copiar el enlace.', 'Pots copiar l’enllaç.', 'You can copy the link.')
     }
   })
 }

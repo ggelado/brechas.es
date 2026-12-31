@@ -9,8 +9,8 @@ import { parecidos } from './data/parecidos'
 import { idioma, nivel } from './data/idioma'
 import { avisoDel, fecha, riesgos } from './data/registro'
 
-const { ca, t, lang, enlace: rutaLocal } = idioma(location)
-const cruzables = datosCruzables(ca)
+const { ca, en, t, lang, enlace: rutaLocal } = idioma(location)
+const cruzables = datosCruzables(ca, en)
 
 interface Caso {
   fecha: string
@@ -99,7 +99,7 @@ const listarEmpresas = (con: Empresa[]) => {
     ? crear(
         'details',
         {},
-        crear('summary', {}, t(`${con.length} empresas`, `${con.length} empreses`)),
+        crear('summary', {}, t(`${con.length} empresas`, `${con.length} empreses`, `${con.length} companies`)),
         nombres,
       )
     : crear('p', {}, nombres)
@@ -113,11 +113,11 @@ function pintarCruce(lista: Empresa[]) {
   // Sin datos conocidos, un cero parecería una buena noticia.
   $('cuantos').textContent = cruce.length ? String(cruce.length) : '?'
   $('de-donde').textContent = !cruce.length
-    ? t('No se sabe qué datos se expusieron', 'No se sap quines dades es van exposar')
-    : (cruce.length === 1 ? t('dato tuyo ', 'dada teva ') : t('datos tuyos ', 'dades teves ')) +
+    ? t('No se sabe qué datos se expusieron', 'No se sap quines dades es van exposar', 'It is not known what data was exposed')
+    : (cruce.length === 1 ? t('dato tuyo ', 'dada teva ', 'your data ') : t('datos tuyos ', 'dades teves ', 'your data ')) +
       (lista.length === 1
         ? 'en 1 empresa'
-        : t(`al juntar ${lista.length} empresas`, `en combinar les dades de ${lista.length} empreses`))
+        : t(`al juntar ${lista.length} empresas`, `en combinar les dades de ${lista.length} empreses`, `by combining ${lista.length} companies`))
   $('circulando').replaceChildren(
     ...cruce.map(({ letra, nombre, icono, delicado, ruta, con }) => {
       const nuevo = pintados && !pintados.has(letra)
@@ -127,7 +127,7 @@ function pintarCruce(lista: Empresa[]) {
         dibujar(icono),
         crear('h3', {}, nombre),
         listarEmpresas(con),
-        ...(ruta ? [enlace(ruta, t('Qué hacer', 'Què pots fer'))] : []),
+        ...(ruta ? [enlace(ruta, t('Qué hacer', 'Què pots fer', 'What to do'))] : []),
       )
     }),
   )
@@ -135,7 +135,7 @@ function pintarCruce(lista: Empresa[]) {
   pintados = new Set(cruce.map(({ letra }) => letra))
   const sinDetalle = lista.filter((e) => e.casos.some((c) => !c.letras))
   $('sin-detalle').replaceChildren(
-    t('Faltan detalles de alguna brecha de ', 'Falten detalls d’alguna bretxa de '),
+    t('Faltan detalles de alguna brecha de ', 'Falten detalls d’alguna bretxa de ', 'Missing details of some breach of '),
     ...nombrar(sinDetalle),
     '.',
   )
@@ -153,7 +153,7 @@ function pintar() {
       const { id, nombre } = empresa
       const quitar = crear('button', { type: 'button' }, pintarLogo(empresa), nombre)
       quitar.dataset.quitar = id
-      quitar.ariaLabel = t('Quitar ', 'Treu ') + nombre
+      quitar.ariaLabel = t('Quitar ', 'Treu ', 'Remove ') + nombre
       return crear('li', {}, quitar)
     }),
   )
@@ -172,7 +172,7 @@ function pintar() {
             { className: 'caso' },
             crear('h3', {}, enlace(`/brecha/${id}-${caso.fecha}/`, nombre)),
             crear('p', {}, caso.resumen),
-            crear('p', { className: 'pie' }, avisoDel(caso.fecha, ca) + fecha(caso.fecha, true, ca)),
+            crear('p', { className: 'pie' }, avisoDel(caso.fecha, ca, en) + fecha(caso.fecha, true, ca, en)),
           ),
           crear(
             'p',
@@ -180,7 +180,7 @@ function pintar() {
             crear(
               'span',
               { className: 'risk level' + caso.riesgo },
-              t('Riesgo ', 'Risc ') + nivel(riesgos[caso.riesgo], ca).toLowerCase(),
+              t('Riesgo ', 'Risc ', 'Risk ') + nivel(riesgos[caso.riesgo], ca, en).toLowerCase(),
             ),
           ),
         ),
@@ -219,30 +219,33 @@ function buscar() {
   let lista = encontradas.slice(0, maximo)
   if (texto && !encontradas.length) {
     const ya = mias().find(coincide(texto))
-    if (ya) aviso = t(`${ya.nombre} ya está en tu lista.`, `${ya.nombre} ja és a la teva llista.`)
+    if (ya) aviso = t(`${ya.nombre} ya está en tu lista.`, `${ya.nombre} ja és a la teva llista.`, `${ya.nombre} is already on your list.`)
     else {
       lista = parecidos(texto, catalogo)
       aviso = lista.length
         ? t(
             `No tenemos ninguna brecha de «${texto}». ¿Es una de estas?`,
             `No tenim cap bretxa de «${texto}». És una d’aquestes?`,
+            `We have no breach of «${texto}». Is it one of these?`,
           )
         : t(
             `No tenemos ninguna brecha de «${texto}». Puede que no conste o que nos falte.`,
             `No tenim cap bretxa de «${texto}». Pot ser que no consti o que ens falti.`,
+            `We have no breach of «${texto}». It may not be on record or we may be missing it.`,
           )
     }
   } else if (encontradas.length > maximo)
     aviso = t(
       `Mostramos ${maximo} de ${encontradas.length}. Escribe más para acotar.`,
       `Mostrem ${maximo} de ${encontradas.length}. Escriu més per acotar la cerca.`,
+      `Showing ${maximo} of ${encontradas.length}. Type more to narrow down.`,
     )
   resultados.replaceChildren(
     ...lista.map((empresa) => {
       const { id, nombre } = empresa
       const boton = crear('button', { type: 'button' }, pintarLogo(empresa), nombre)
       boton.dataset.anadir = id
-      boton.ariaLabel = t('Añadir ', 'Afegeix ') + nombre
+      boton.ariaLabel = t('Añadir ', 'Afegeix ', 'Add ') + nombre
       return crear('li', {}, boton)
     }),
   )
@@ -252,6 +255,7 @@ function buscar() {
 const sinGuardar = t(
   'Tu navegador no permite guardar la lista. Revisa si estás en modo privado.',
   'El navegador no permet desar la llista. Comprova si estàs en mode privat.',
+  'Your browser does not allow saving the list. Check if you are in private mode.',
 )
 
 function anadir(id: string) {
@@ -262,11 +266,12 @@ function anadir(id: string) {
   resultados.replaceChildren()
   pintar()
   const nuevos = cruzar(mias()).length - antes
-  const suma = nuevos > 0 ? ` +${nuevos} ${nuevos === 1 ? t('dato', 'dada') : t('datos', 'dades')}.` : ''
+  const suma = nuevos > 0 ? ` +${nuevos} ${nuevos === 1 ? t('dato', 'dada', 'data item') : t('datos', 'dades', 'data items')}.` : ''
   estado.textContent = guardado
     ? t(
         `${empresas.get(id)!.nombre} está en tu lista.${suma}`,
         `${empresas.get(id)!.nombre} és a la teva llista.${suma}`,
+        `${empresas.get(id)!.nombre} is on your list.${suma}`,
       )
     : sinGuardar
   campo.focus()
@@ -278,6 +283,7 @@ function quitar(id: string) {
   estado.textContent = t(
     `Hemos quitado ${empresas.get(id)!.nombre}.`,
     `Hem tret ${empresas.get(id)!.nombre}.`,
+    `We removed ${empresas.get(id)!.nombre}.`,
   )
   // El botón pulsado ya no existe: el foco pasa al título de la lista o al buscador.
   if ($('lista').hidden) campo.focus()
@@ -296,11 +302,11 @@ $('anadir').addEventListener('submit', (evento) => {
 })
 campo.addEventListener('input', buscar)
 $('vaciar').addEventListener('click', () => {
-  if (!confirm(t('¿Borrar la lista de este navegador?', 'Vols esborrar la llista d’aquest navegador?')))
+  if (!confirm(t('¿Borrar la lista de este navegador?', 'Vols esborrar la llista d’aquest navegador?', 'Do you want to delete the list from this browser?')))
     return
   guardarMias([])
   pintar()
-  estado.textContent = t('Hemos borrado la lista.', 'Hem esborrat la llista.')
+  estado.textContent = t('Hemos borrado la lista.', 'Hem esborrat la llista.', 'We deleted the list.')
   campo.focus()
 })
 
@@ -330,5 +336,6 @@ cargar().catch(() => {
   estado.textContent = t(
     'No hemos podido cargar el registro. Recarga la página para intentarlo otra vez.',
     'No hem pogut carregar el registre. Torna a carregar la pàgina per provar-ho de nou.',
+    'We could not load the registry. Reload the page to try again.',
   )
 })
