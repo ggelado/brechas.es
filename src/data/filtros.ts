@@ -95,9 +95,20 @@ export function describir(
   vista: Vista,
   sectores: string[],
   ca = false,
+  en = false,
 ) {
   const nombre = sector && (sectores.find((s) => claveSector(s) === sector) ?? sector)
   const categoria = categoriaPorClave(dato)
+  if (en)
+    return [
+      riesgo && 'at ' + nivel(riesgo, ca, en).toLowerCase() + ' risk',
+      anio && (riesgo ? 'in ' : 'of ') + anio,
+      nombre && 'sector ' + nombre,
+      categoria && 'with ' + categoria.en,
+      reiteradas && (vista === 'brechas' ? 'in entities with multiple cases' : 'in more than one occasion'),
+    ]
+      .filter(Boolean)
+      .join(' ')
   if (ca)
     return [
       riesgo && 'de risc ' + nivel(riesgo, ca).toLowerCase(),
@@ -136,18 +147,29 @@ export function contar(brechas: (Pick<Distintivos, 'publica'> & { empresa: strin
 const enumerar = /* @__PURE__ */ new Intl.ListFormat('es')
 
 const enumerarCa = /* @__PURE__ */ new Intl.ListFormat('ca')
+const enumerarEn = /* @__PURE__ */ new Intl.ListFormat('en')
 const singular = { brechas: 'brecha', empresas: 'empresa', instituciones: 'institución' }
 const singularCa = { brechas: 'bretxa', empresas: 'empresa', instituciones: 'institució' }
+const singularEn = { brechas: 'breach', empresas: 'company', instituciones: 'institution' }
 const pluralCa = { brechas: 'bretxes', empresas: 'empreses', instituciones: 'institucions' }
-export const sustantivo = (vista: Vista, ca: boolean, una = false) =>
-  una ? (ca ? singularCa : singular)[vista] : ca ? pluralCa[vista] : vista
-export const cuantas = (n: number, vista: Vista, ca: boolean) => n + ' ' + sustantivo(vista, ca, n === 1)
+const pluralEn = { brechas: 'breaches', empresas: 'companies', instituciones: 'institutions' }
+export const sustantivo = (vista: Vista, ca: boolean, una = false, en: boolean = false) =>
+  una
+    ? (en ? singularEn : ca ? singularCa : singular)[vista]
+    : en
+      ? pluralEn[vista]
+      : ca
+        ? pluralCa[vista]
+        : vista
+export const cuantas = (n: number, vista: Vista, ca: boolean, en: boolean = false) =>
+  n + ' ' + sustantivo(vista, ca, n === 1, en)
 
 /** Párrafo que resume una lista: riesgo, caso más reciente y entidades con más casos. */
 export function resumirLista(
   vista: Vista,
   lista: Pick<Resumen, 'empresa' | 'nombre' | 'fecha' | 'riesgo' | 'publica'>[],
   ca = false,
+  en = false,
 ) {
   const brechas =
     vista === 'brechas' ? lista : lista.filter((b) => esInstitucion(b) === (vista === 'instituciones'))
@@ -160,9 +182,13 @@ export function resumirLista(
     if (entidad) entidad.total++
     else casos.set(b.empresa, { nombre: b.nombre, total: 1 })
   }
-  const reciente = ca
-    ? `${de(ultima.nombre, ca)}, amb avís ${articleData(ultima.fecha, 'de')}${fecha(ultima.fecha, false, ca)}`
-    : `${de(ultima.nombre)}, del ${fecha(ultima.fecha)}`
+  const reciente = en
+    ? `${de(ultima.nombre, false, en)}, notice on ${fecha(ultima.fecha, false, false, en)}`
+    : ca
+      ? `${de(ultima.nombre, ca)}, amb avís ${articleData(ultima.fecha, 'de')}${fecha(ultima.fecha, false, ca)}`
+      : `${de(ultima.nombre)}, del ${fecha(ultima.fecha)}`
+  if (en && brechas.length === 1)
+    return `This list has 1 breach at ${nivel(ultima.riesgo, ca, en).toLowerCase()} risk: ${reciente}.`
   if (ca && brechas.length === 1)
     return `Aquesta llista recull 1 bretxa de risc ${nivel(ultima.riesgo, ca).toLowerCase()}: la ${reciente}.`
   if (brechas.length === 1)
@@ -172,6 +198,11 @@ export function resumirLista(
     .sort((a, b) => b.total - a.total)
     .slice(0, 3)
     .map(({ nombre, total }) => `${nombre} (${total})`)
+  if (en)
+    return (
+      `This list has ${brechas.length} breaches: ${porRiesgo(brechas, false, en)}. The most recent is ${reciente}.` +
+      (mayores.length > 1 ? ` The entities with the most cases are ${enumerarEn.format(mayores)}.` : '')
+    )
   if (ca)
     return (
       `Aquesta llista recull ${brechas.length} bretxes: ${porRiesgo(brechas, ca)}. La més recent és la ${reciente}.` +
@@ -193,33 +224,34 @@ export function textosListado(
   sectores: string[],
   recuento: Recuento,
   ca = false,
+  en = false,
 ) {
-  const t = elegirIdioma(ca)
-  const detalle = describir(filtros, vista, sectores, ca)
+  const t = elegirIdioma(ca, en)
+  const detalle = describir(filtros, vista, sectores, ca, en)
   const titulo =
     (vista === 'brechas'
       ? detalle
-        ? t('Brechas de seguridad', 'Bretxes de seguretat')
-        : t('Todas las brechas de seguridad', 'Totes les bretxes de seguretat')
-      : (vista === 'empresas' ? t('Empresas', 'Empreses') : t('Instituciones', 'Institucions')) +
-        t(' con brechas de seguridad', ' amb bretxes de seguretat')) +
+        ? t('Brechas de seguridad', 'Bretxes de seguretat', 'Security breaches')
+        : t('Todas las brechas de seguridad', 'Totes les bretxes de seguretat', 'All security breaches')
+      : (vista === 'empresas' ? t('Empresas', 'Empreses', 'Companies') : t('Instituciones', 'Institucions', 'Institutions')) +
+        t(' con brechas de seguridad', ' amb bretxes de seguretat', ' with security breaches')) +
     (detalle && ' ' + detalle) +
-    (filtros.q ? ` ${t('con', 'amb')} «${filtros.q}»` : '')
+    (filtros.q ? ` ${t('con', 'amb', 'with')} «${filtros.q}»` : '')
   const entidades = (['empresas', 'instituciones'] as const)
     .filter((tipo) => recuento[tipo])
-    .map((tipo) => cuantas(recuento[tipo], tipo, ca))
-    .join(t(' y ', ' i '))
+    .map((tipo) => cuantas(recuento[tipo], tipo, ca, en))
+    .join(t(' y ', ' i ', ' and '))
   const total =
     vista === 'brechas'
-      ? cuantas(recuento.brechas, vista, ca) + (entidades && t(' en ', ' a ') + entidades)
-      : cuantas(recuento[vista], vista, ca)
-  const inicio = `${titulo}: ${total}${t(' en España', ' a Espanya')}`
+      ? cuantas(recuento.brechas, vista, ca, en) + (entidades && t(' en ', ' a ', ' and ') + entidades)
+      : cuantas(recuento[vista], vista, ca, en)
+  const inicio = `${titulo}: ${total}${t(' en España', ' a Espanya', ' in Spain')}`
   const descripcion = elegir(
     limites.descripcion,
-    `${inicio}, ${t('con', 'amb')} ${vista === 'brechas' ? t('los datos afectados, la fecha y las fuentes de cada caso', 'les dades afectades, la data i les fonts de cada cas') : t('el número de casos y la fecha del último aviso de cada una', 'el nombre de casos i la data del darrer avís de cadascuna')}.`,
-    `${inicio}, ${t('con', 'amb')} ${vista === 'brechas' ? t('los datos afectados y las fuentes', 'les dades afectades i les fonts') : t('el número de casos y el último aviso', 'el nombre de casos i el darrer avís')}.`,
+    `${inicio}, ${t('con', 'amb', 'with')} ${vista === 'brechas' ? t('los datos afectados, la fecha y las fuentes de cada caso', 'les dades afectades, la data i les fonts de cada cas', 'the affected data, the date and the sources of each case') : t('el número de casos y la fecha del último aviso de cada una', 'el nombre de casos i la data del darrer avís de cadascuna', 'the number of cases and the date of the latest notice of each one')}.`,
+    `${inicio}, ${t('con', 'amb', 'with')} ${vista === 'brechas' ? t('los datos afectados y las fuentes', 'les dades afectades i les fonts', 'the affected data and the sources') : t('el número de casos y el último aviso', 'el nombre de casos i el darrer avís', 'the number of cases and the last notice')}.`,
   )
-  const enEspana = titulo + t(' en España', ' a Espanya')
+  const enEspana = titulo + t(' en España', ' a Espanya', ' in Spain')
   const pagina =
     filtros.q || (filtros.anio && filtros.riesgo) || enEspana.length > limites.titulo ? titulo : enEspana
   if (vista === 'brechas' && !detalle && !filtros.q) {
@@ -229,6 +261,7 @@ export function textosListado(
       pagina: t(
         `Últimas brechas de seguridad en España (${anio})`,
         `Últimes bretxes de seguretat a Espanya (${anio})`,
+        `Latest security breaches in Spain (${anio})`,
       ),
       total,
       descripcion,
@@ -237,7 +270,7 @@ export function textosListado(
   if ((filtros.sector || filtros.dato) && pagina.length > limites.titulo) {
     return {
       titulo,
-      pagina: pagina.replace(t(' de seguridad', ' de seguretat'), ''),
+      pagina: pagina.replace(t(' de seguridad', ' de seguretat', ' of security'), ''),
       total,
       descripcion,
     }
