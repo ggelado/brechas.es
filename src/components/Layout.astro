@@ -43,13 +43,13 @@ const { company, institucion, modified = revision, imagePath, sources = article?
 const { anuario } = Astro.props
 const origin = Astro.site!.origin
 const error = Astro.response.status === 404 || /^\/404\/?$/.test(Astro.url.pathname)
-const { ca, lang, t, enlace } = idioma(error ? { pathname: Astro.originPathname } : Astro.url)
+const { ca, en, lang, t, enlace } = idioma(error ? { pathname: Astro.originPathname } : Astro.url)
 const original = error ? '/' : sinIdioma(Astro.url.pathname)
 const path = original.endsWith('/') ? original : original + '/'
 const home = path === '/'
 const absolute = (ruta: string) => origin + enlace(ruta)
 const canonical = absolute(path)
-const alternates = { es: origin + path, ca: origin + enCa(path), 'x-default': origin + path }
+const alternates = { es: origin + path, ca: origin + enCa(path), en: origin + enEn(path), 'x-default': origin + path }
 // Se mantienen las búsquedas y el orden al cambiar de idioma, fuera de las URL canónicas.
 const query = new URLSearchParams()
 if (/^\/(brechas|empresas|instituciones)\//.test(path)) {
@@ -58,11 +58,12 @@ if (/^\/(brechas|empresas|instituciones)\//.test(path)) {
     if (value) query.set(key, value)
   }
 }
-const cambio = (ca ? path : enCa(path)) + (query.size ? '?' + query : '')
-const image = origin + (home && !ca ? '/registro.png' : '/og' + enlace(imagePath ?? path).slice(0, -1) + '.png')
+const cambio = (en ? enEn(path) : ca ? enCa(path) : path) + (query.size ? '?' + query : '')
+const image = origin + (home && !ca && !en ? '/registro.png' : '/og' + enlace(imagePath ?? path).slice(0, -1) + '.png')
 const lema = t(
   'Registro público de brechas de seguridad y exposición de datos personales en España',
   'Registre públic de bretxes de seguretat i exposició de dades personals a Espanya',
+  'Public registry of security breaches and personal data exposure in Spain',
 )
 const imageAlt = home ? 'brechas.es · ' + lema : article ? article.company + ' · ' + article.headline : title
 const telegram = 'https://t.me/brechas_es'
@@ -334,14 +335,14 @@ const actual = (href: string) =>
         <Huella id="huella-g" width={30} height={32} />
         brechas.es
       </a>
-      <a id="idioma" href={cambio} hreflang={t('ca', 'es')} lang={t('ca', 'es')}
-        aria-label={t('Canvia al català', 'Cambiar al castellano')}>
+      <a id="idioma" href={cambio} hreflang={t('ca', 'es', 'en')} lang={t('ca', 'es', 'en')}
+        aria-label={t('Canvia al català', 'Cambiar al castellano', 'Change language')}>
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
           <circle cx="12" cy="12" r="9.5" />
           <ellipse cx="12" cy="12" rx="4" ry="9.5" />
           <path d="M2.5 12h19" />
         </svg>
-        {t('Català', 'Castellano')}
+        {t('Català', 'Castellano', 'English')}
       </a>
       <slot name="acciones" />
       <button class="abrir-menu" hidden={anuario} type="button" popovertarget="menu" aria-label={t('Abrir el menú', 'Obre el menú')}>
@@ -465,7 +466,10 @@ const actual = (href: string) =>
           </ul>
         </div>
         <p class="credito">
-          {ca ? <>
+          {en ? <>
+            Created by <a href={enlace('/criterios/#responsable')}>midudev</a>, no sponsors. This website does not use
+            cookies, except <a href={enlace('/criterios/#cookies')}>the security cookie of the notice form</a>.
+          </> : ca ? <>
             Creat per <a href={enlace('/criterios/#responsable')}>midudev</a>, sense patrocinadors. Aquest web no fa servir
             galetes, tret de <a href={enlace('/criterios/#cookies')}>la de seguretat del formulari d’avisos</a>.
           </> : <>
