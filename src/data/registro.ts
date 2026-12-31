@@ -107,12 +107,29 @@ const mesos = [
   'nov.',
   'des.',
 ]
-export const fecha = (iso: string, corta = false, ca = false) => {
-  if (ca && corta) {
+const mesesEn = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+]
+const largoEn = /* @__PURE__ */ formato('long', 'en-GB')
+export const fecha = (iso: string, corta = false, ca = false, en = false) => {
+  if (corta) {
     const [anyo, mes, dia] = iso.split('-')
-    return Number(dia) + ' ' + mesos[Number(mes) - 1] + ' ' + anyo
+    if (en) return Number(dia) + ' ' + mesesEn[Number(mes) - 1] + ' ' + anyo
+    if (ca) return Number(dia) + ' ' + mesos[Number(mes) - 1] + ' ' + anyo
+    return corto.format(new Date(iso))
   }
-  const formato = ca ? llarg : corta ? corto : largo
+  const formato = en ? largoEn : ca ? llarg : corta ? corto : largo
   return formato.format(new Date(iso))
 }
 
