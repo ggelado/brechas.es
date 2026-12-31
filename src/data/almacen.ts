@@ -30,6 +30,7 @@ export interface Detalle {
 
 export interface Indice {
   enCatala: () => Indice
+  enIngles: () => Indice
   version: string
   /** De la más reciente a la más antigua (mismo día: primero la última añadida). */
   brechas: Entrada[]
@@ -75,6 +76,9 @@ type FilaIndice = [
   resumenCa: string,
   tituloCa: string,
   datosCa: string,
+  resumenEn: string,
+  tituloEn: string,
+  datosEn: string,
   letras: string,
 ]
 type FilaDetalle = [id: string, hechos: string, respuesta: string, consejo: string]
@@ -102,10 +106,13 @@ const intervaloDuro = 15 * 60_000
 const formato = '4'
 const alfabeticoEs = new Intl.Collator('es').compare
 const alfabeticoCa = new Intl.Collator('ca').compare
+const alfabeticoEn = new Intl.Collator('en').compare
 const ultimaMigracion =
   "SELECT id || ' ' || applied_at version FROM d1_migrations ORDER BY id DESC LIMIT 1"
 const sqlBrechas = `SELECT b.rowid, b.empresa, b.fecha, b.riesgo, b.resumen, b.titulo, b.hechos, b.datos, b.respuesta,
-    b.consejo, b.revision, b.revisar, b.expuestos, r.ca resumenCa, t.ca tituloCa, d.ca datosCa
+    b.consejo, b.revision, b.revisar, b.expuestos,
+    r.ca resumenCa, t.ca tituloCa, d.ca datosCa,
+    r.en resumenEn, t.en tituloEn, d.en datosEn
    FROM brechas b
    LEFT JOIN traducciones r ON r.original = b.resumen
    LEFT JOIN traducciones t ON t.original = b.titulo
@@ -272,6 +279,9 @@ async function cargarDesdeDB() {
       b.resumenCa ?? b.resumen,
       b.tituloCa ?? b.titulo,
       b.datosCa ?? b.datos,
+      b.resumenEn ?? b.resumen,
+      b.tituloEn ?? b.titulo,
+      b.datosEn ?? b.datos,
       detallar(b.datos, leerDatos(b.expuestos)),
     ]),
   }
@@ -286,11 +296,12 @@ async function cargarDesdeDB() {
   return { indice, detalle }
 }
 
-function construirIndice(copia: CopiaIndice, ca = false): Indice {
+function construirIndice(copia: CopiaIndice, ca = false, en = false): Indice {
   // Se comparte la lectura, no las filas ni los resultados de la búsqueda. Sin
   // estado global de idioma: dos visitas concurrentes pueden usar lenguas distintas.
   let catalan: Indice | undefined
-  const alfabetico = ca ? alfabeticoCa : alfabeticoEs
+  let ingles: Indice | undefined
+  const alfabetico = en ? alfabeticoEn : ca ? alfabeticoCa : alfabeticoEs
   const entidades = new Map<string, Entidad>()
   for (const [
     id,
@@ -330,6 +341,9 @@ function construirIndice(copia: CopiaIndice, ca = false): Indice {
       resumenCa,
       tituloCa,
       datosCa,
+      resumenEn,
+      tituloEn,
+      datosEn,
       letras,
     ] = copia.b[i]
     const entidad = entidades.get(empresa)!
@@ -343,9 +357,9 @@ function construirIndice(copia: CopiaIndice, ca = false): Indice {
       participacion_publica: entidad.participacion_publica,
       fecha,
       riesgo,
-      resumen: ca ? resumenCa : resumen,
-      titulo: ca ? tituloCa : titulo,
-      datos: ca ? datosCa : datos,
+      resumen: en ? resumenEn : ca ? resumenCa : resumen,
+      titulo: en ? tituloEn : ca ? tituloCa : titulo,
+      datos: en ? datosEn : ca ? datosCa : datos,
       letras,
       revision,
       revisar,
@@ -384,6 +398,7 @@ function construirIndice(copia: CopiaIndice, ca = false): Indice {
 
   return {
     enCatala: () => (catalan ??= construirIndice(copia, true)),
+    enIngles: () => (ingles ??= construirIndice(copia, false, true)),
     version: copia.v,
     brechas,
     entidades,
@@ -477,9 +492,9 @@ async function obtenerCopiaDetalle(actual: string): Promise<CopiaDetalle> {
   return (await cargarDesdeDB()).detalle
 }
 
-export async function leerIndice(ca = false): Promise<Indice> {
+export async function leerIndice(ca = false, en = false): Promise<Indice> {
   const indice = await indiceBase()
-  return ca ? indice.enCatala() : indice
+  return en ? indice.enIngles() : ca ? indice.enCatala() : indice
 }
 
 async function indiceBase(): Promise<Indice> {

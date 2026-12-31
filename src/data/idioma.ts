@@ -24,19 +24,59 @@ export const seccionesCa = {
   avisar: 'avisar',
   'sin-conexion': 'sense-connexio',
 }
+
+export const seccionesEn = {
+  '2026': '2026',
+  brechas: 'breaches',
+  brecha: 'breach',
+  empresas: 'companies',
+  empresa: 'company',
+  instituciones: 'institutions',
+  guias: 'guides',
+  proveedores: 'providers',
+  sanciones: 'sanctions',
+  plazos: 'deadlines',
+  estadisticas: 'statistics',
+  cve: 'cve',
+  'mis-empresas': 'my-companies',
+  conectar: 'connect',
+  manifiesto: 'manifesto',
+  criterios: 'criteria',
+  'aviso-legal': 'legal-notice',
+  avisar: 'report',
+  'sin-conexion': 'offline',
+}
+
 const guiasCa = {
   salud: 'salut',
   tarjeta: 'targeta',
   contrasena: 'contrasenya',
   telefono: 'telefon',
 }
+
+const guiasEn = {
+  salud: 'health',
+  tarjeta: 'card',
+  contrasena: 'password',
+  telefono: 'phone',
+}
+
 const riesgosCa: Record<Riesgo, string> = {
   'Muy alto': 'Molt alt',
   Alto: 'Alt',
   Medio: 'Mitjà',
   Bajo: 'Baix',
 }
-export const nivel = (riesgo: Riesgo, ca: boolean) => (ca ? riesgosCa[riesgo] : riesgo)
+
+const riesgosEn: Record<Riesgo, string> = {
+  'Muy alto': 'Very high',
+  Alto: 'High',
+  Medio: 'Medium',
+  Bajo: 'Low',
+}
+
+export const nivel = (riesgo: Riesgo, ca: boolean, en: boolean) =>
+  en ? riesgosEn[riesgo] : ca ? riesgosCa[riesgo] : riesgo
 
 export const sectoresCa = new Map(
   Object.entries({
@@ -60,8 +100,32 @@ export const sectoresCa = new Map(
     Ocio: 'Lleure',
   }),
 )
-export const sectorLocal = (nombre: string, ca: boolean) =>
-  ca ? (sectoresCa.get(nombre) ?? nombre) : nombre
+
+export const sectoresEn = new Map(
+  Object.entries({
+    Tecnología: 'Technology',
+    Salud: 'Health',
+    Administración: 'Administration',
+    Energía: 'Energy',
+    Seguros: 'Insurance',
+    Comercio: 'Commerce',
+    Transporte: 'Transport',
+    Servicios: 'Services',
+    Alimentación: 'Food',
+    Telecomunicaciones: 'Telecommunications',
+    Turismo: 'Tourism',
+    Banca: 'Banking',
+    Deporte: 'Sport',
+    Pagos: 'Payments',
+    Educación: 'Education',
+    Juego: 'Gambling',
+    Política: 'Politics',
+    Ocio: 'Leisure',
+  }),
+)
+
+export const sectorLocal = (nombre: string, ca: boolean, en: boolean) =>
+  en ? (sectoresEn.get(nombre) ?? nombre) : ca ? (sectoresCa.get(nombre) ?? nombre) : nombre
 
 export const claveSector = enClave
 
@@ -78,11 +142,25 @@ const filtrosCa: string[][] = [
   ]),
 ]
 
-const diccionario = (invertir: boolean) => {
-  const tabla = (pares: string[][]) => new Map(pares.map(([es, ca]) => (invertir ? [ca, es] : [es, ca])))
-  const secciones = tabla(Object.entries(seccionesCa))
-  const guias = tabla(Object.entries(guiasCa))
-  const filtros = tabla(filtrosCa)
+const filtrosEn: string[][] = [
+  ['reiteradas', 'repeated'],
+  ...Object.entries(riesgosEn).map(([es, en]) => [
+    'riesgo-' + claveSector(es),
+    'risk-' + claveSector(en),
+  ]),
+  ...Array.from(sectoresEn, ([es, en]) => ['sector-' + claveSector(es), 'sector-' + claveSector(en)]),
+  ...categoriasDato.map((categoria) => [
+    'dato-' + claveDeCategoria(categoria),
+    'data-' + claveDeCategoria(categoria),
+  ]),
+]
+
+const diccionario = (idioma: 'ca' | 'en', invertir: boolean) => {
+  const tabla = (pares: string[][]) =>
+    new Map(pares.map(([es, otra]) => (invertir ? [otra, es] : [es, otra])))
+  const secciones = idioma === 'ca' ? tabla(Object.entries(seccionesCa)) : tabla(Object.entries(seccionesEn))
+  const guias = idioma === 'ca' ? tabla(Object.entries(guiasCa)) : tabla(Object.entries(guiasEn))
+  const filtros = idioma === 'ca' ? tabla(filtrosCa) : tabla(filtrosEn)
   return (ruta: string) => {
     const corte = ruta.search(/[?#]/)
     const partes = (corte < 0 ? ruta : ruta.slice(0, corte)).split('/')
@@ -96,21 +174,33 @@ const diccionario = (invertir: boolean) => {
   }
 }
 
-const alCatalan = diccionario(false)
-const alCastellano = diccionario(true)
+const alCatalan = diccionario('ca', false)
+const alCastellano = diccionario('ca', true)
+const alIngles = diccionario('en', false)
+const alCastellanoEn = diccionario('en', true)
 export const esCa = (ruta: string) => ruta === '/ca' || ruta.startsWith('/ca/')
-export const sinIdioma = (ruta: string) => (esCa(ruta) ? alCastellano(ruta.slice(3) || '/') : ruta)
+export const esEn = (ruta: string) => ruta === '/en' || ruta.startsWith('/en/')
+export const sinIdioma = (ruta: string) => {
+  if (esCa(ruta)) return alCastellano(ruta.slice(3) || '/')
+  if (esEn(ruta)) return alCastellanoEn(ruta.slice(3) || '/')
+  return ruta
+}
 
 /** Solo para destinos internos de la web. Los recursos y las API conservan su URL. */
 export const enCa = (ruta: string) => '/ca' + alCatalan(ruta)
-export const localizar = (ruta: string, ca: boolean) => (ca ? enCa(ruta) : ruta)
-export const elegirIdioma = (ca: boolean) => (es: string, cat: string) => (ca ? cat : es)
+export const enEn = (ruta: string) => '/en' + alIngles(ruta)
+export const localizar = (ruta: string, ca: boolean, en: boolean) =>
+  en ? enEn(ruta) : ca ? enCa(ruta) : ruta
+export const elegirIdioma = (ca: boolean, en: boolean) => (es: string, cat: string, eng: string) =>
+  en ? eng : ca ? cat : es
 export function idioma({ pathname }: { pathname: string }) {
   const ca = esCa(pathname)
+  const en = esEn(pathname)
   return {
     ca,
-    lang: ca ? 'ca' : 'es',
-    enlace: (ruta: string) => localizar(ruta, ca),
-    t: elegirIdioma(ca),
+    en,
+    lang: ca ? 'ca' : en ? 'en' : 'es',
+    enlace: (ruta: string) => localizar(ruta, ca, en),
+    t: elegirIdioma(ca, en),
   }
 }

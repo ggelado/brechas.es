@@ -180,7 +180,7 @@ export const onRequest = defineMiddleware(async ({ isPrerendered, request, url }
     })
   }
   const ruta = sinIdioma(url.pathname)
-  if (url.pathname === '/ca' || /^\/(avisar|(brecha|empresa)\/[a-z0-9-]+)$/.test(ruta)) {
+  if (url.pathname === '/ca' || url.pathname === '/en' || /^\/(avisar|(brecha|empresa)\/[a-z0-9-]+)$/.test(ruta)) {
     return new Response(null, {
       status: 301,
       headers: {

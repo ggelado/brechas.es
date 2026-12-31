@@ -13,7 +13,7 @@ import { detallar } from './src/data/detalle.ts'
 import { cabecera, indexar } from './src/data/indice-busqueda.ts'
 import { leerDatos } from './src/data/guias.ts'
 import { rutaMosaico } from './src/data/mosaico.ts'
-import { enCa } from './src/data/idioma.ts'
+import { enCa, enEn } from './src/data/idioma.ts'
 import { riesgos } from './src/data/registro.ts'
 
 const hash = (codigo) => 'sha256-' + createHash('sha256').update(codigo).digest('base64')
@@ -257,6 +257,27 @@ export default defineConfig({
             'datos/novedades.json',
           ])
             injectRoute({ pattern: '/ca/' + archivo, entrypoint: './src/pages/' + archivo + '.ts' })
+        },
+      },
+    },
+    {
+      name: 'ingles',
+      hooks: {
+        'astro:config:setup': ({ injectRoute }) => {
+          for (const fichero of globSync('**/*.astro', { cwd: 'src/pages' })) {
+            const archivo = fichero.replaceAll('\\', '/')
+            if (archivo === '404.astro' || archivo.split('/').some((parte) => parte.startsWith('_')))
+              continue
+            const ruta = '/' + archivo.replace(/(?:^|\/)index\.astro$/, '').replace(/\.astro$/, '')
+            injectRoute({ pattern: enEn(ruta), entrypoint: './src/pages/' + archivo })
+          }
+          for (const archivo of [
+            'rss.xml',
+            'datos/registro.json',
+            'datos/busqueda.json',
+            'datos/novedades.json',
+          ])
+            injectRoute({ pattern: '/en/' + archivo, entrypoint: './src/pages/' + archivo + '.ts' })
         },
       },
     },

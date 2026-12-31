@@ -11,7 +11,7 @@ const consultas = [
   'SELECT * FROM sanciones ORDER BY fecha DESC, empresa',
   'SELECT * FROM certificaciones ORDER BY empresa, fecha, norma',
   'SELECT empresa, fecha, dia, texto, url FROM cronologia ORDER BY empresa, fecha, dia, rowid',
-  'SELECT original, ca FROM traducciones',
+  'SELECT original, ca, en FROM traducciones',
 ]
 
 /** Aplica en memoria los archivos SQL de una carpeta, en orden. Quien la abre la cierra. */
@@ -86,6 +86,7 @@ export function leerRegistro() {
     certificaciones,
     cronologia,
     traducciones: new Map(traducciones.map(({ original, ca }) => [original, ca])),
+    traduccionesEn: new Map(traducciones.map(({ original, en }) => [original, en])),
     historial: Map.groupBy(brechas, (b) => b.empresa),
   }
 }

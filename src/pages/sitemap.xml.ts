@@ -4,7 +4,7 @@ import cve from '../data/cve.json'
 import { categoriasDato, claveDeCategoria, expone } from '../data/categorias'
 import { detallar } from '../data/detalle'
 import { claveSector, esInstitucion, ruta, vistas } from '../data/filtros'
-import { enCa } from '../data/idioma'
+import { enCa, enEn } from '../data/idioma'
 import { datos, datosConGuia } from '../data/guias'
 import { revisionGuias } from '../data/guias-textos'
 
@@ -65,7 +65,7 @@ export const GET: APIRoute = ({ site }) => {
   ]
   const origin = site!.origin
   const urls = paths
-    .flatMap(([path, fecha]) => [path, enCa(path)].map((url) => [url, fecha]))
+    .flatMap(([path, fecha]) => [path, enCa(path), enEn(path)].map((url) => [url, fecha]))
     .map(
       ([path, fecha]) =>
         `<url><loc>${origin}${path}</loc>${fecha ? `<lastmod>${fecha}</lastmod>` : ''}</url>`,
