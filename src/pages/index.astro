@@ -19,10 +19,10 @@ import { masGraves } from '../data/consultas'
 import { slug } from '../data/registro'
 import { idioma } from '../data/idioma'
 
-const { ca, t, enlace } = idioma(Astro.url)
+const { ca, en, t, enlace } = idioma(Astro.url)
 export const prerender = false
 
-const indice = await leerIndice(ca)
+const indice = await leerIndice(ca, en)
 const { revision, ...recuento } = indice.totales
 const ultimas = indice.brechas.slice(0, 10)
 const graves = masGraves(indice.brechas)
@@ -32,8 +32,8 @@ const { brechas, empresas, instituciones } = recuento
 ---
 
 <Layout
-  title={t('Registro de brechas de seguridad en España', 'Registre de bretxes de seguretat a Espanya')}
-  description={ca ? `Consulta ${brechas} bretxes de seguretat i filtracions de dades de ${empresas} empreses i ${instituciones} institucions a Espanya. Cerca una entitat i mira què es va exposar.` : `Consulta ${brechas} brechas de seguridad y filtraciones de datos de ${empresas} empresas y ${instituciones} instituciones en España. Busca una entidad y mira qué se expuso.`}
+  title={t('Registro de brechas de seguridad en España', 'Registre de bretxes de seguretat a Espanya', 'Security breach registry in Spain')}
+  description={en ? `Consult ${brechas} security breaches and data exposures of ${empresas} companies and ${instituciones} institutions in Spain. Search for an entity and see what was exposed.` : ca ? `Consulta ${brechas} bretxes de seguretat i filtracions de dades de ${empresas} empreses i ${instituciones} institucions a Espanya. Cerca una entitat i mira què es va exposar.` : `Consulta ${brechas} brechas de seguridad y filtraciones de datos de ${empresas} empresas y ${instituciones} instituciones en España. Busca una entidad y mira qué se expuso.`}
   items={ultimas.map((b) => '/brecha/' + slug(b) + '/')}
   {revision}
   transiciones
@@ -46,6 +46,7 @@ const { brechas, empresas, instituciones } = recuento
       <span>{t(
         'Registro público de brechas de seguridad y\u00a0exposición de datos personales en España',
         'Registre públic de bretxes de seguretat i\u00a0exposició de dades personals a Espanya',
+        'Public registry of security breaches and personal data exposure in Spain',
       )}</span>
     </h1>
     <a class="enlace-anual" href={enlace('/2026/')}>
@@ -54,16 +55,16 @@ const { brechas, empresas, instituciones } = recuento
         <path stroke="#ffbc68" d="M5 16C8 11 5 7 11 7S14 13 18 17M18 5Q21 8 20 12" />
         <path stroke="#aa9fff" d="M8 19Q11 15 11 11M13 16l2 4" />
       </svg>
-      {t('La huella de 2026', 'L’empremta del 2026')} <Icon name="arrow" />
+      {t('La huella de 2026', 'L’empremta del 2026', 'The 2026 footprint')} <Icon name="arrow" />
     </a>
   </section>
   <Graves brechas={graves} />
-  <section aria-label={t('Últimas brechas', 'Últimes bretxes')} id="registro">
+  <section aria-label={t('Últimas brechas', 'Últimes bretxes', 'Latest breaches')} id="registro">
     <Buscador vista="brechas" {anios} {sectores} {recuento} />
-    <div id="resultados" set:html={filasBrechas(ultimas, {}, 0, ca)} />
+    <div id="resultados" set:html={filasBrechas(ultimas, {}, 0, ca, en)} />
     <AyudaRiesgo />
     <a class="todas" href={enlace('/brechas/')}>
-      {t(`Ver las ${brechas} brechas`, `Mostra les ${brechas} bretxes`)} <Icon name="arrow" size={17} />
+      {t(`Ver las ${brechas} brechas`, `Mostra les ${brechas} bretxes`, `View the ${brechas} breaches`)} <Icon name="arrow" size={17} />
     </a>
     <p class="sr" aria-live="polite" id="total"></p>
     <NotaRegistro />

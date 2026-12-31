@@ -9,17 +9,18 @@ import Pregunta from '../../components/Pregunta.astro'
 import { datos, datosConGuia, nombreDato } from '../../data/guias'
 import { idioma } from '../../data/idioma'
 
-const { ca, t, enlace } = idioma(Astro.url)
+const { ca, en, t, enlace } = idioma(Astro.url)
 export const prerender = true
 
 const casos = (dato: (typeof datos)[number]) => brechas.filter((b) => b.expuestos.includes(dato)).length
 ---
 
 <Layout
-  title={t('Qué hacer si se han filtrado tus datos', 'Què pots fer si s’han filtrat les teves dades')}
+  title={t('Qué hacer si se han filtrado tus datos', 'Què pots fer si s’han filtrat les teves dades', 'What to do if your data has been leaked')}
   description={t(
     'Guías cortas según el dato que se ha filtrado: DNI, IBAN, tarjeta, contraseña, teléfono o salud. Qué hacer hoy, qué vigilar y cómo preguntar a la empresa.',
     'Guies breus segons la dada filtrada. DNI, IBAN, targeta, contrasenya, telèfon o salut. Què pots fer avui, què cal vigilar i com preguntar a l’empresa.',
+    'Short guides according to the leaked data: ID, IBAN, card, password, phone or health. What to do today, what to watch out for and how to ask the company.',
   )}
   items={datos.map((d) => datosConGuia[d].ruta)}
 >
