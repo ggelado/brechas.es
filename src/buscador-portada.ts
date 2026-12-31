@@ -17,14 +17,15 @@ const reiteradas = campo<HTMLInputElement>('repite')
 const ir = () => {
   // La plantilla ya proporciona las claves locales, sin cargar el motor para enviar el formulario.
   const ca = document.documentElement.lang === 'ca'
+  const en = document.documentElement.lang === 'en'
   const clave = (lista: HTMLSelectElement) => lista.selectedOptions[0]?.dataset.clave ?? lista.value
   const partes = [
     new URL(buscador.action).pathname.slice(0, -1),
     /^20\d\d$/.test(year.value) && year.value,
-    risk.value && (ca ? 'risc-' : 'riesgo-') + clave(risk),
+    risk.value && (en ? 'risk-' : ca ? 'risc-' : 'riesgo-') + clave(risk),
     sector.value && 'sector-' + clave(sector),
-    dato.value && (ca ? 'dada-' : 'dato-') + clave(dato),
-    reiteradas.checked && (ca ? 'reiterades' : 'reiteradas'),
+    dato.value && (en ? 'data-' : ca ? 'dada-' : 'dato-') + clave(dato),
+    reiteradas.checked && (en ? 'repeated' : ca ? 'reiterades' : 'reiteradas'),
   ]
   const q = buscar.value.trim().slice(0, 100)
   const query = q ? '?q=' + encodeURIComponent(q) : ''
