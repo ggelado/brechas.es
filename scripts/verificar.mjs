@@ -4,7 +4,7 @@ import { strict as assert } from 'node:assert'
 import { accessSync } from 'node:fs'
 import { setTimeout } from 'node:timers/promises'
 import { parrafos } from '../src/data/parrafos.ts'
-import { comprobarTraducciones, traducirRegistro } from './traducciones.mjs'
+import { comprobarTraducciones, comprobarTraduccionesEn, traducirRegistro } from './traducciones.mjs'
 import { leerRegistro } from './registro.mjs'
 import { ultimasAltas } from '../src/data/altas.ts'
 import { categoriasDato, claveDeCategoria, expone } from '../src/data/categorias.ts'
@@ -13,7 +13,7 @@ import { detallar } from '../src/data/detalle.ts'
 import { enlaceWeb } from '../src/data/enlace-web.ts'
 import { claveSector, contar as contarEntidades, esInstitucion, ruta } from '../src/data/filtros.ts'
 import { datos, datosConGuia, leerDatos } from '../src/data/guias.ts'
-import { enCa, idioma, sectoresCa, sinIdioma } from '../src/data/idioma.ts'
+import { enCa, enEn, idioma, sectoresCa, sinIdioma } from '../src/data/idioma.ts'
 import { medios } from '../src/data/medios.ts'
 import { parecidos } from '../src/data/parecidos.ts'
 import { diasHastaAviso } from '../src/data/plazos.ts'
@@ -37,6 +37,7 @@ import {
 
 const registro = leerRegistro()
 console.log(comprobarTraducciones(registro) + ' textos del registro con traducción al catalán')
+console.log(comprobarTraduccionesEn(registro) + ' textos del registro con traducción al inglés')
 const { brechas, empresas, historial, fuentes, origenes, sanciones, certificaciones, cronologia } = registro
 const anios = [...new Set(brechas.map((b) => b.fecha.slice(0, 4)))]
 const letrasDe = new Map(brechas.map((b) => [slug(b), detallar(b.datos, leerDatos(b.expuestos))]))
@@ -436,10 +437,11 @@ if (host) {
     for (const [codigo, destino] of [
       ['es', path],
       ['ca', enCa(path)],
+      ['en', enEn(path)],
       ['x-default', path],
     ])
       assert(html.includes(`rel="alternate" hreflang="${codigo}" href="${site + destino}"`), url)
-    assert(html.includes(`id="idioma" href="${ca ? path : enCa(path)}"`), url)
+    assert(html.includes(`id="idioma" href="${ca ? path : en ? enEn(path) : enCa(path)}"`), url)
     if (ca) {
       // Las descargas de la AEPD comparten URL. Todo enlace de navegación se queda en catalán.
       for (const [etiqueta, destino] of html.matchAll(
