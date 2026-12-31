@@ -7,7 +7,40 @@ import { autor } from '../data/autor'
 import { idioma } from '../data/idioma'
 
 const { ca, t, enlace } = idioma(Astro.url)
-const puntos = ca ? [
+const puntos = en ? [
+  [
+    'Immediate information',
+    'Companies should notify us as soon as they know a leak compromises our personal data. Keep us up to date with clear information as the investigation progresses.',
+  ],
+  [
+    'Transparency',
+    'We want to know what happened, what data was leaked and which security measures failed. Also what is being done to fix it and how it was finally resolved.',
+  ],
+  [
+    'Public information',
+    'For one month, the company should display a large and clear notice on its homepage, with the date and an explanation of what happened. An email or a social media post is easily lost.',
+  ],
+  [
+    'Exemplary and proportional sanctions',
+    'Fines should be proportional to the company’s revenue when it has acted negligently in protecting our data.',
+  ],
+  [
+    'Compensation for affected people',
+    'We should be able to obtain compensation for material or moral damages caused by a leak without having to face endless legal proceedings.',
+  ],
+  [
+    'A public registry of leaks',
+    'Anyone should be able to check which companies have suffered security breaches, when they occurred, how serious they were and what measures were taken.',
+  ],
+  [
+    'Data minimization',
+    'Companies should stop collecting and storing personal information they do not need.',
+  ],
+  [
+    'Responsibility for repeat offenses',
+    'Companies that repeatedly breach their security obligations should face more severe consequences.',
+  ],
+] : ca ? [
   [
     'Informació immediata',
     'Que les empreses ens avisin tan bon punt sàpiguen que una filtració compromet les nostres dades personals. Que ens mantinguin al dia amb informació clara a mesura que avanci la investigació.',
@@ -77,10 +110,11 @@ const puntos = ca ? [
 ---
 
 <Layout
-  title={t('Manifiesto ciudadano por la protección de datos', 'Manifest ciutadà per la protecció de dades')}
+  title={t('Manifiesto ciudadano por la protección de datos', 'Manifest ciutadà per la protecció de dades', 'Citizen manifesto for data protection')}
   description={t(
     'Ocho peticiones ciudadanas para que las empresas protejan nuestros datos y respondan cuando los exponen.',
     'Vuit peticions ciutadanes perquè les empreses protegeixin les nostres dades i en responguin quan les exposen.',
+    'Eight citizen requests for companies to protect our data and respond when they expose it.',
   )}
 >
   <article class="letter">
@@ -98,31 +132,35 @@ const puntos = ca ? [
       >
         <use href="#huella-g" />
       </svg>
-      <h1>{t('Manifiesto ciudadano', 'Manifest ciutadà')}</h1>
+      <h1>{t('Manifiesto ciudadano', 'Manifest ciutadà', 'Citizen manifesto')}</h1>
     </div>
     <p>{t(
       'Tenemos que hablar. Necesitamos un cambio urgente en este país.',
       'Hem de parlar. Ens cal un canvi urgent en aquest país.',
+      'We need to talk. We need an urgent change in this country.',
     )}</p>
     <p>
       {t(
         'Otra semana, otro correo. Esta vez puede ser de Renfe, Redsys, Sanitas, LaLiga, Naturgy o Endesa. Nos escriben para decirnos que nuestros datos han podido quedar expuestos.',
         'Una altra setmana, un altre correu. Aquest cop pot ser de Renfe, Redsys, Sanitas, LaLiga, Naturgy o Endesa. Ens escriuen per dir-nos que les nostres dades poden haver quedat exposades.',
+        'Another week, another email. This time it could be Renfe, Redsys, Sanitas, LaLiga, Naturgy or Endesa. They write to tell us that our data may have been exposed.',
       )}
     </p>
     <p>
       {t(
         'Y no cualquier dato. En ocasiones es el DNI. En otras, hasta el número de la tarjeta, el código de seguridad y la fecha de caducidad.',
         'I no pas qualsevol dada. De vegades és el DNI. D’altres, fins i tot el número de la targeta, el codi de seguretat i la data de caducitat.',
+        'And not just any data. Sometimes it is the ID number. Other times, even the card number, the security code and the expiry date.',
       )}
     </p>
     <p>
       {t(
         'Esto tiene que cambiar y tiene que cambiar ya. Sabemos que la seguridad informática perfecta no existe. Pero eso no es excusa. Las grandes empresas que manejan los datos de millones de ciudadanos deben asumir las consecuencias de no protegerlos adecuadamente.',
         'Això ha de canviar i ha de canviar ara. Sabem que la seguretat informàtica perfecta no existeix. Però això no és cap excusa. Les grans empreses que gestionen les dades de milions de ciutadans han d’assumir les conseqüències de no protegir-les com cal.',
+        'This has to change and it has to change now. We know that perfect IT security does not exist. But that is no excuse. Large companies that handle the data of millions of citizens must assume the consequences of not protecting it adequately.',
       )}
     </p>
-    <h2>{t('¿Qué pedimos?', 'Què demanem?')}</h2>
+    <h2>{t('¿Qué pedimos?', 'Què demanem?', 'What do we ask for?')}</h2>
     <ol>
       {puntos.map(([titulo, texto]) => (
         <li>
@@ -135,12 +173,14 @@ const puntos = ca ? [
       {t(
         'No pedimos que las empresas sean invulnerables. Pedimos que proteger nuestros datos deje de ser una prioridad secundaria.',
         'No demanem que les empreses siguin invulnerables. Demanem que protegir les nostres dades deixi de ser una prioritat secundària.',
+        'We do not ask that companies be invulnerable. We ask that protecting our data ceases to be a secondary priority.',
       )}
     </p>
     <p class="closing">
       {t(
         'Nuestros datos no son gratis. Nuestra privacidad no es negociable. Y nuestra seguridad no puede depender de la buena voluntad de una empresa.',
         'Les nostres dades no són de franc. La nostra privacitat no és negociable. I la nostra seguretat no pot dependre de la bona voluntat d’una empresa.',
+        'Our data is not free. Our privacy is not negotiable. And our security cannot depend on the goodwill of a company.',
       )}
     </p>
     <div class="firma">
@@ -148,16 +188,17 @@ const puntos = ca ? [
         {t(
           'Soy Miguel Ángel Durán, midudev, programador y divulgador. He creado brechas.es porque estoy cansado de recibir estos correos. Lo pago todo yo y el código es abierto: cualquiera puede revisarlo o corregirlo.',
           'Soc en Miguel Ángel Durán, midudev, programador i divulgador. He creat brechas.es perquè estic tip de rebre aquests correus. Ho pago tot jo i el codi és obert. Tothom el pot revisar o corregir.',
+          'I am Miguel Ángel Durán, midudev, programmer and communicator. I created brechas.es because I am tired of receiving these emails. I pay for everything myself and the code is open: anyone can review or correct it.',
         )}
       </p>
       <p class="enlaces">
         <Externo href={autor.linkedin}>LinkedIn</Externo>
         <Externo href={autor.github}>GitHub</Externo>
-        <a href={enlace('/criterios/#responsable')}>{t('Cómo se financia', 'Com es finança')}</a>
+        <a href={enlace('/criterios/#responsable')}>{t('Cómo se financia', 'Com es finança', 'How it is funded')}</a>
       </p>
     </div>
     <a class="history" href={enlace('/#registro')}>
-      {t('Consultar el registro de brechas', 'Consulta el registre de bretxes')} <Icon name="arrow" />
+      {t('Consultar el registro de brechas', 'Consulta el registre de bretxes', 'Consult the breach registry')} <Icon name="arrow" />
     </a>
   </article>
 </Layout>
