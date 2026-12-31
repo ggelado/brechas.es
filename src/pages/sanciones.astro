@@ -10,19 +10,20 @@ import { numero } from '../data/aepd-formato'
 import { avisoDel, fecha } from '../data/registro'
 import { idioma } from '../data/idioma'
 
-const { ca, t, enlace } = idioma(Astro.url)
+const { ca, en, t, enlace } = idioma(Astro.url)
 export const prerender = true
 const { brechas } = registro(ca)
 
 const autoridades: Record<string, string> = {
-  AEPD: t('Agencia Española de Protección de Datos', 'Agència Espanyola de Protecció de Dades'),
-  APDCAT: t('Autoridad Catalana de Protección de Datos', 'Autoritat Catalana de Protecció de Dades'),
+  AEPD: t('Agencia Española de Protección de Datos', 'Agència Espanyola de Protecció de Dades', 'Spanish Data Protection Agency'),
+  APDCAT: t('Autoridad Catalana de Protección de Datos', 'Autoritat Catalana de Protecció de Dades', 'Catalan Data Protection Authority'),
   CTPDA: t(
     'Consejo de Transparencia y Protección de Datos de Andalucía',
     'Consell de Transparència i Protecció de Dades d’Andalusia',
+    'Council of Transparency and Data Protection of Andalusia',
   ),
-  AVPD: t('Autoridad Vasca de Protección de Datos', 'Autoritat Basca de Protecció de Dades'),
-  DPC: t('Comisión de Protección de Datos de Irlanda', 'Comissió de Protecció de Dades d’Irlanda'),
+  AVPD: t('Autoridad Vasca de Protección de Datos', 'Autoritat Basca de Protecció de Dades', 'Basque Data Protection Agency'),
+  DPC: t('Comisión de Protección de Datos de Irlanda', 'Comissió de Protecció de Dades d’Irlanda', 'Irish Data Protection Commission'),
 }
 const oficial = /(^|\.)(aepd\.es|apdcat\.cat|ctpdandalucia\.es|euskadi\.eus|dataprotection\.ie)$/
 const casos = brechas.flatMap((b) => {
@@ -31,8 +32,8 @@ const casos = brechas.flatMap((b) => {
   const enlace = s.url && {
     url: s.url,
     texto: oficial.test(new URL(s.url).hostname)
-      ? (s.tipo === 'multa' || s.expediente ? t('Resolución', 'Resolució') : t('Documento', 'Document')) + (s.expediente ? ' ' + s.expediente : '')
-      : t('Fuente', 'Font'),
+      ? (s.tipo === 'multa' || s.expediente ? t('Resolución', 'Resolució', 'Resolution') : t('Documento', 'Document', 'Document')) + (s.expediente ? ' ' + s.expediente : '')
+      : t('Fuente', 'Font', 'Source'),
   }
   return [{ ...b, s, enlace }]
 })
@@ -45,39 +46,41 @@ const rebajadas = espanolas.filter(({ s }) => s.importe && s.pagado)
 const ahorro = rebajadas.reduce((suma, { s }) => suma + s.importe! - s.pagado!, 0)
 const otras = casos.filter(({ s }) => s.tipo !== 'multa')
 const resultados = {
-  infraccion: t('Infracción declarada', 'Infracció declarada'),
-  apercibimiento: t('Apercibimiento', 'Amonestació'),
-  resolucion: t('Procedimiento resuelto', 'Procediment resolt'),
+  infraccion: t('Infracción declarada', 'Infracció declarada', 'Declared infringement'),
+  apercibimiento: t('Apercibimiento', 'Amonestació', 'Reprimand'),
+  resolucion: t('Procedimiento resuelto', 'Procediment resolt', 'Resolved procedure'),
 } as const
 const euros = (n: number) => numero(n) + ' €'
 ---
 
 <Layout
-  title={t('Multas y sanciones por brechas de datos', 'Multes i sancions per bretxes de dades')}
+  title={t('Multas y sanciones por brechas de datos', 'Multes i sancions per bretxes de dades', 'Fines and sanctions for data breaches')}
   description={t(
     `Las ${multas.length} multas del registro, de mayor a menor: importe, qué pasó y enlace a la resolución. Y las infracciones de administraciones, que no pagan multa.`,
     `Les ${multas.length} multes del registre, amb l’import, què va passar i l’enllaç a la resolució. I les infraccions de les administracions, que no paguen multa.`,
+    `The ${multas.length} fines in the registry, from highest to lowest: amount, what happened and link to the resolution. And administrative infringements, which do not pay a fine.`,
   )}
   items={[...multas, ...otras].map((b) => `/brecha/${b.slug}/`)}
 >
   <div class="cifras registros">
     <a class="back" href={enlace('/')}>
       <Icon name="back" />
-      {t('Portada', 'Inici')}
+      {t('Portada', 'Inici', 'Home')}
     </a>
-    <h1>{t('Multas por brechas de datos', 'Multes per bretxes de dades')}</h1>
+    <h1>{t('Multas por brechas de datos', 'Multes per bretxes de dades', 'Fines for data breaches')}</h1>
     <p class="entradilla">
       {t(
         'Qué importe fijaron las autoridades de protección de datos, qué había pasado y dónde leer cada resolución. Solo están los casos que recoge el registro.',
         'Quin import van fixar les autoritats de protecció de dades, què havia passat i on pots llegir cada resolució. Només hi ha els casos que recull el registre.',
+        'What amount did data protection agencies set, what happened and where to read each resolution. Only cases collected in the registry are included.',
       )}
     </p>
     <dl class="claves tres">
       <div>
         <dt>
-          {t('de euros en multas de autoridades españolas', 'd’euros en multes d’autoritats espanyoles')}
+          {t('de euros en multas de autoridades españolas', 'd’euros en multes d’autoritats espanyoles', 'in euros in fines from Spanish authorities')}
           <small>
-            <b>{espanolas.length}</b> {t('casos, antes de las reducciones', 'casos, abans de les reduccions')}
+            <b>{espanolas.length}</b> {t('casos, antes de las reducciones', 'casos, abans de les reduccions', 'cases, before reductions')}
           </small>
         </dt>
         <dd>{numero(Math.round(total / 1e5) / 10)} M</dd>
@@ -87,6 +90,7 @@ const euros = (n: number) => numero(n) + ' €'
           {t(
             'de euros menos por pagar pronto o reconocer la responsabilidad',
             'd’euros menys per pagar aviat o reconèixer la responsabilitat',
+            'in euros less for paying early or accepting responsibility',
           )}
           <small>
             en <b>{rebajadas.length}</b> casos
@@ -96,19 +100,20 @@ const euros = (n: number) => numero(n) + ' €'
       </div>
       <div>
         <dt>
-          {t('casos resueltos sin multa', 'casos resolts sense multa')}
-          <small>{t('casi todos, de administraciones', 'gairebé tots, d’administracions')}</small>
+          {t('casos resueltos sin multa', 'casos resolts sense multa', 'cases resolved without fine')}
+          <small>{t('casi todos, de administraciones', 'gairebé tots, d’administracions', 'almost all, from administrations')}</small>
         </dt>
         <dd>{otras.length}</dd>
       </div>
     </dl>
 
     <section aria-labelledby="multas">
-      <h2 id="multas">{t('De mayor a menor', 'De més a menys')}</h2>
+      <h2 id="multas">{t('De mayor a menor', 'De més a menys', 'From highest to lowest')}</h2>
       <p class="aclaracion">
         {t(
           'La ley rebaja la multa al menos un 20 % por pagarla antes de la resolución y otro 20 % por reconocer la responsabilidad. Muchas admiten recurso, así que el importe puede haber cambiado después.',
           'La llei rebaixa la multa almenys un 20 % per pagar-la abans de la resolució i un altre 20 % per reconèixer la responsabilitat. En molts casos es pot presentar un recurs i, per tant, l’import pot haver canviat després.',
+          'The law reduces the fine by at least 20% for paying before the resolution and another 20% for accepting responsibility. Many admit appeal, so the amount may have changed afterwards.',
         )}
       </p>
       <ol class="filas">
@@ -116,7 +121,7 @@ const euros = (n: number) => numero(n) + ' €'
           <Fila brecha={b}>
             {s.nota && <p class="matiz">{s.nota}</p>}
             <p class="pie">
-              <abbr title={autoridades[s.autoridad]}>{s.autoridad}</abbr> · {avisoDel(b.fecha, ca)}{fecha(b.fecha, true, ca)}
+              <abbr title={autoridades[s.autoridad]}>{s.autoridad}</abbr> · {avisoDel(b.fecha, ca, en)}{fecha(b.fecha, true, ca, en)}
               {enlace && (
                 <>
                   {' '}
@@ -126,7 +131,7 @@ const euros = (n: number) => numero(n) + ' €'
             </p>
             <Fragment slot="valor">
               <strong>{euros(s.importe ?? s.pagado!)}</strong>
-              {s.pagado && <span>{s.importe ? t('Pagó ', 'Va pagar ') + euros(s.pagado) : t('Importe pagado', 'Import pagat')}</span>}
+              {s.pagado && <span>{s.importe ? t('Pagó ', 'Va pagar ', 'Paid ') + euros(s.pagado) : t('Importe pagado', 'Import pagat', 'Amount paid')}</span>}
             </Fragment>
           </Fila>
         ))}
@@ -134,11 +139,12 @@ const euros = (n: number) => numero(n) + ' €'
     </section>
 
     <section aria-labelledby="sin-multa">
-      <h2 id="sin-multa">{t('Casos resueltos sin multa', 'Casos resolts sense multa')}</h2>
+      <h2 id="sin-multa">{t('Casos resueltos sin multa', 'Casos resolts sense multa', 'Cases resolved without fine')}</h2>
       <p class="aclaracion">
         {t(
           'En España no se multa a las administraciones por incumplir la ley de protección de datos: la autoridad declara la infracción y puede ordenar medidas. En los «procedimientos resueltos», el resultado está en el documento y aún no lo hemos resumido en la ficha.',
           'A Espanya no es multa les administracions per incomplir la llei de protecció de dades. L’autoritat declara la infracció i pot ordenar mesures. En els «procediments resolts», el resultat consta al document i encara no l’hem resumit a la fitxa.',
+          'In Spain administrations are not fined for breaching data protection law: the authority declares the infringement and can order measures. In "resolved procedures", the result is in the document and we have not yet summarized it in the file.',
         )}
       </p>
       <ol class="filas">
@@ -146,7 +152,7 @@ const euros = (n: number) => numero(n) + ' €'
           <Fila brecha={b}>
             {s.nota && <p class="matiz">{s.nota}</p>}
             <p class="pie">
-              <abbr title={autoridades[s.autoridad]}>{s.autoridad}</abbr> · {avisoDel(b.fecha, ca)}{fecha(b.fecha, true, ca)}
+              <abbr title={autoridades[s.autoridad]}>{s.autoridad}</abbr> · {avisoDel(b.fecha, ca, en)}{fecha(b.fecha, true, ca, en)}
               {enlace && (
                 <>
                   {' '}
@@ -163,10 +169,11 @@ const euros = (n: number) => numero(n) + ' €'
       {t(
         '«Qué pasó» es el titular de nuestra ficha, no el fundamento jurídico de la sanción: consúltalo en la resolución. Reducciones:',
         '«Què va passar» és el titular de la nostra fitxa. Consulta el fonament jurídic de la sanció a la resolució. Trobaràs les reduccions a l’',
-      )}{!ca && ' '}<Externo href="https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565#a85">
-        {t('artículo 85 de la Ley 39/2015', 'article 85 de la Llei 39/2015')}
-      </Externo>{t('. Administraciones:', '. Per a les administracions, consulta l’')}{!ca && ' '}<Externo href="https://www.boe.es/buscar/act.php?id=BOE-A-2018-16673#a7-9">
-        {t('artículo 77 de la Ley Orgánica 3/2018', 'article 77 de la Llei orgànica 3/2018')}
+        '«What happened» is the title of our file, not the legal basis of the sanction: check it in the resolution. Reductions:',
+      )}{!ca && !en && ' '}<Externo href="https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565#a85">
+        {t('artículo 85 de la Ley 39/2015', 'article 85 de la Llei 39/2015', 'article 85 of Law 39/2015')}
+      </Externo>{t('. Administraciones:', '. Per a les administracions, consulta l’', '. Administrations: for them, consult the')}{!ca && !en && ' '}<Externo href="https://www.boe.es/buscar/act.php?id=BOE-A-2018-16673#a7-9">
+        {t('artículo 77 de la Ley Orgánica 3/2018', 'article 77 de la Llei orgànica 3/2018', 'article 77 of Organic Law 3/2018')}
       </Externo>.
     </p>
   </div>
