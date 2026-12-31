@@ -10,7 +10,16 @@ import { idioma } from '../data/idioma'
 
 const { ca, t, enlace } = idioma(Astro.url)
 const direccion = 'https://brechas.es/mcp'
-const prompt = ca ? `Connecta’t a brechas.es, el registre públic de bretxes de seguretat a Espanya, perquè pugui fer-te preguntes sobre les bretxes.
+const prompt = en ? `Connect to brechas.es, the public registry of security breaches in Spain, so you can ask me about them.
+
+It is a remote MCP server with these data
+- Name: brechas-es
+- Address: ${direccion}
+- Type: HTTP (Streamable HTTP), no account or password
+
+If you can add it yourself, do it for all my projects and tell me if I need to restart anything. If you cannot, explain to me step by step how to add it in this application. The instructions are at https://brechas.es/en/connectar/
+
+When you reply to me with registry data, do it in English and link each breach file to https://brechas.es/en/breach/ with the same identifier.` : ca ? `Connecta’t a brechas.es, el registre públic de bretxes de seguretat a Espanya, perquè pugui fer-te preguntes sobre les bretxes.
 
 És un servidor MCP remot amb aquestes dades
 - Nom: brechas-es
@@ -35,21 +44,21 @@ const programas = [
     id: 'claude-code',
     logo: 'claudecode',
     nombre: 'Claude Code',
-    donde: t('En la terminal:', 'Al terminal'),
+    donde: t('En la terminal:', 'Al terminal', 'In the terminal:'),
     codigo: `claude mcp add --transport http brechas-es ${direccion}`,
   },
   {
     id: 'codex',
     logo: 'openai',
     nombre: 'Codex',
-    donde: t('En la terminal:', 'Al terminal'),
+    donde: t('En la terminal:', 'Al terminal', 'In the terminal:'),
     codigo: `codex mcp add brechas-es --url ${direccion}`,
   },
   {
     id: 'cursor',
     logo: 'cursor',
     nombre: 'Cursor',
-    donde: t('En el archivo ~/.cursor/mcp.json:', 'Al fitxer ~/.cursor/mcp.json'),
+    donde: t('En el archivo ~/.cursor/mcp.json:', 'Al fitxer ~/.cursor/mcp.json', 'In the file ~/.cursor/mcp.json:'),
     codigo: json({ url: direccion }),
   },
   {
@@ -59,6 +68,7 @@ const programas = [
     donde: t(
       'En el archivo .mcp.json de la carpeta de tu proyecto:',
       'Al fitxer .mcp.json de la carpeta del projecte',
+      'In the .mcp.json file in your project folder:',
     ),
     codigo: json({ type: 'http', url: direccion, tools: ['*'] }),
   },
@@ -66,100 +76,106 @@ const programas = [
 ---
 
 <Layout
-  title={t('Conecta tu IA al registro de brechas', 'Connecta la teva IA al registre de bretxes')}
+  title={t('Conecta tu IA al registro de brechas', 'Connecta la teva IA al registre de bretxes', 'Connect your AI to the breach registry')}
   description={t(
     'Conecta Claude, ChatGPT u otro asistente a brechas.es y pregúntale por las brechas de seguridad en España. Es gratis y no necesitas una cuenta nuestra.',
     'Connecta Claude, ChatGPT o un altre assistent a brechas.es i pregunta-li per les bretxes de seguretat a Espanya. És gratuït i no et cal cap compte nostre.',
+    'Connect Claude, ChatGPT or another assistant to brechas.es and ask it about security breaches in Spain. It is free and you do not need an account with us.',
   )}
 >
   <article>
-    <h1>{t('Pregunta al registro desde tu IA', 'Pregunta al registre des de la teva IA')}</h1>
+    <h1>{t('Pregunta al registro desde tu IA', 'Pregunta al registre des de la teva IA', 'Ask the registry from your AI')}</h1>
     <p>
       {t(
         'Conecta Claude, ChatGPT u otro asistente y pregúntale con tus palabras. Es gratis, no necesitas una cuenta en brechas.es y solo sirve para consultar.',
         'Connecta Claude, ChatGPT o un altre assistent i pregunta-li amb les teves paraules. És gratuït, no et cal cap compte a brechas.es i només serveix per fer consultes.',
+        'Connect Claude, ChatGPT or another assistant and ask it in your own words. It is free, you do not need a brechas.es account and it only serves to query.',
       )}
     </p>
     <section class="prompt" aria-labelledby="prompt-titulo">
-      <h2 id="prompt-titulo">{t('Copia, pega y ya está', 'Copia, enganxa i llestos')}</h2>
+      <h2 id="prompt-titulo">{t('Copia, pega y ya está', 'Copia, enganxa i llestos', 'Copy, paste and done')}</h2>
       <p>
         {t(
           'Pega este prompt en tu asistente. Claude Code, Codex y Cursor pueden conectarse solos. Claude y ChatGPT te dirán qué tienes que pulsar. También lo tienes abajo, paso a paso.',
           'Enganxa aquest prompt a l’assistent. Claude Code, Codex i Cursor es poden connectar sols. Claude i ChatGPT et diran què has de prémer. També ho tens més avall, pas a pas.',
+          'Paste this prompt into your assistant. Claude Code, Codex and Cursor can connect on their own. Claude and ChatGPT will tell you what to press. You also have it below, step by step.',
         )}
       </p>
       <pre id="prompt">{prompt}</pre>
-      <button class="boton" type="button" data-copiar="prompt" hidden>{t('Copiar el prompt', 'Copia el prompt')}</button>
+      <button class="boton" type="button" data-copiar="prompt" hidden>{t('Copiar el prompt', 'Copia el prompt', 'Copy the prompt')}</button>
     </section>
     <p class="sr" id="estado" role="status"></p>
 
     <section class="asistente" aria-labelledby="claude">
-      <h2 id="claude"><Marca id="claude" /> {t('En Claude', 'A Claude')}</h2>
+      <h2 id="claude"><Marca id="claude" /> {t('En Claude', 'A Claude', 'In Claude')}</h2>
       <ol class="pasos">
         <li>
-          <h3>{t('Abre tus conectores', 'Obre els connectors')}</h3>
-          {t('Entra en', 'Entra a')} <Externo href="https://claude.ai/customize/connectors">claude.ai/customize/connectors</Externo>{t('. Pulsa', '. Prem')} <strong>+ Add</strong> {t('y después', 'i després')} <strong>Add custom connector</strong>.
+          <h3>{t('Abre tus conectores', 'Obre els connectors', 'Open your connectors')}</h3>
+          {t('Entra en', 'Entra a', 'Go to')} <Externo href="https://claude.ai/customize/connectors">claude.ai/customize/connectors</Externo>{t('. Pulsa', '. Prem', '. Press')} <strong>+ Add</strong> {t('y después', 'i després', 'and then')} <strong>Add custom connector</strong>.
         </li>
         <li>
-          <h3>{t('Pega la dirección', 'Enganxa l’adreça')}</h3>
+          <h3>{t('Pega la dirección', 'Enganxa l’adreça', 'Paste the address')}</h3>
           <div class="direccion">
             <code id="direccion-claude">{direccion}</code>
-            <button class="boton secundario" type="button" data-copiar="direccion-claude" aria-label={t('Copiar la dirección', 'Copia l’adreça')} hidden>
-              {t('Copiar', 'Copia')}
+            <button class="boton secundario" type="button" data-copiar="direccion-claude" aria-label={t('Copiar la dirección', 'Copia l’adreça', 'Copy the address')} hidden>
+              {t('Copiar', 'Copia', 'Copy')}
             </button>
           </div>
-          {t('Pulsa', 'Prem')} <strong>Continue</strong>{t(', elige', ', tria')} <strong>No sign-in</strong> {t('como forma de acceso y termina con', 'com a forma d’accés i acaba amb')} <strong>Add</strong>.
+          {t('Pulsa', 'Prem', 'Press')} <strong>Continue</strong>{t(', elige', ', tria', ', choose')} <strong>No sign-in</strong> {t('como forma de acceso y termina con', 'com a forma d’accés i acaba amb', 'as access method and end with')} <strong>Add</strong>.
         </li>
         <li>
-          <h3>{t('Actívalo en la conversación', 'Activa’l a la conversa')}</h3>
-          {t('Pulsa el botón', 'Prem el botó')} <strong>+</strong> {t('del chat, abre', 'del xat, obre')} <strong>Connectors</strong> {t('y enciéndelo.', 'i activa’l.')}
+          <h3>{t('Actívalo en la conversación', 'Activa’l a la conversa', 'Activate it in the conversation')}</h3>
+          {t('Pulsa el botón', 'Prem el botó', 'Press the button')} <strong>+</strong> {t('del chat, abre', 'del xat, obre', 'of the chat, open')} <strong>Connectors</strong> {t('y enciéndelo.', 'i activa’l.', 'and turn it on.')}
         </li>
       </ol>
       <p class="nota">
         {t(
           'La cuenta gratuita admite un solo conector propio. En las de empresa lo añade quien las administra. Puede que veas los nombres en español. Son los',
           'El compte gratuït admet un sol connector propi. Als comptes d’empresa l’afegeix qui els administra. Pot ser que vegis els noms en castellà. Són els',
+          'The free account allows a single custom connector. For business accounts, it is added by whoever administers them. You may see the names in Spanish. They are the',
         )}{' '}
-        <Externo href="https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp">{t('pasos de Anthropic', 'passos d’Anthropic')}</Externo>.
+        <Externo href="https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp">{t('pasos de Anthropic', 'passos d’Anthropic', 'Anthropic steps')}</Externo>.
       </p>
     </section>
 
     <section class="asistente" aria-labelledby="chatgpt">
-      <h2 id="chatgpt"><Marca id="openai" /> {t('En ChatGPT', 'A ChatGPT')}</h2>
+      <h2 id="chatgpt"><Marca id="openai" /> {t('En ChatGPT', 'A ChatGPT', 'In ChatGPT')}</h2>
       <ol class="pasos">
         <li>
-          <h3>{t('Abre los plugins en la web', 'Obre els connectors al web')}</h3>
-          {t('Entra en', 'Entra a')} <Externo href="https://chatgpt.com/plugins">chatgpt.com/plugins</Externo>{t(', pulsa', ', prem')}{' '}
-          <strong>+</strong> {t('y elige', 'i tria')} <strong>Add custom MCP server</strong>.
+          <h3>{t('Abre los plugins en la web', 'Obre els connectors al web', 'Open the connectors on the web')}</h3>
+          {t('Entra en', 'Entra a', 'Go to')} <Externo href="https://chatgpt.com/plugins">chatgpt.com/plugins</Externo>{t(', pulsa', ', prem', ', press')}{' '}
+          <strong>+</strong> {t('y elige', 'i tria', 'and choose')} <strong>Add custom MCP server</strong>.
         </li>
         <li>
-          <h3>{t('Pega la dirección', 'Enganxa l’adreça')}</h3>
+          <h3>{t('Pega la dirección', 'Enganxa l’adreça', 'Paste the address')}</h3>
           <div class="direccion">
             <code id="direccion-chatgpt">{direccion}</code>
-            <button class="boton secundario" type="button" data-copiar="direccion-chatgpt" aria-label={t('Copiar la dirección', 'Copia l’adreça')} hidden>
-              {t('Copiar', 'Copia')}
+            <button class="boton secundario" type="button" data-copiar="direccion-chatgpt" aria-label={t('Copiar la dirección', 'Copia l’adreça', 'Copy the address')} hidden>
+              {t('Copiar', 'Copia', 'Copy')}
             </button>
           </div>
-          {t('Ponle un nombre, pégala en', 'Posa-li un nom, enganxa-la a')} <strong>Server URL</strong> {t('y elige', 'i tria')} <strong>No authentication</strong>{t('. Acepta el aviso y pulsa', '. Accepta l’avís i prem')} <strong>Create as a plugin</strong>.
+          {t('Ponle un nombre, pégala en', 'Posa-li un nom, enganxa-la a', 'Give it a name, paste it into')} <strong>Server URL</strong> {t('y elige', 'i tria', 'and choose')} <strong>No authentication</strong>{t('. Acepta el aviso y pulsa', '. Accepta l’avís i prem', '. Accept the notice and press')} <strong>Create as a plugin</strong>.
         </li>
         <li>
-          <h3>{t('Instálalo y úsalo', 'Instal·la’l i fes-lo servir')}</h3>
+          <h3>{t('Instálalo y úsalo', 'Instal·la’l i fes-lo servir', 'Install it and use it')}</h3>
           {t(
             'Instálalo desde tus plugins. En una conversación nueva, escribe',
             'Instal·la’l des dels teus connectors. En una conversa nova, escriu',
-          )} <strong>@</strong> {t('y elígelo.', 'i tria’l.')}
+            'Install it from your plugins. In a new conversation, write',
+          )} <strong>@</strong> {t('y elígelo.', 'i tria’l.', 'and choose it.')}
         </li>
       </ol>
       <p class="nota">
         {t(
           'Si no te aparece la opción, puede que tu plan o tu empresa no la permitan. Son los',
           'Si no et surt l’opció, pot ser que el teu pla o la teva empresa no la permetin. Són els',
+          'If the option does not appear, your plan or your company may not allow it. They are the',
         )}{' '}
-        <Externo href="https://developers.openai.com/plugins/quickstart">{t('pasos de OpenAI', 'passos d’OpenAI')}</Externo>.
+        <Externo href="https://developers.openai.com/plugins/quickstart">{t('pasos de OpenAI', 'passos d’OpenAI', 'OpenAI steps')}</Externo>.
       </p>
     </section>
 
-    <h2 id="programar">{t('Si programas', 'Si programes')}</h2>
+    <h2 id="programar">{t('Si programas', 'Si programes', 'If you program')}</h2>
     {programas.map(({ id, logo, nombre, donde, codigo }) => (
       <details class="programa">
         <summary>
@@ -167,37 +183,41 @@ const programas = [
         </summary>
         <p>{donde}</p>
         <pre id={id} tabindex="0">{codigo}</pre>
-        <button class="boton secundario" type="button" data-copiar={id} aria-label={t(`Copiar para ${nombre}`, `Copia per a ${nombre}`)} hidden>
-          {t('Copiar', 'Copia')}
+        <button class="boton secundario" type="button" data-copiar={id} aria-label={t(`Copiar para ${nombre}`, `Copia per a ${nombre}`, `Copy for ${nombre}`)} hidden>
+          {t('Copiar', 'Copia', 'Copy')}
         </button>
       </details>
     ))}
     <details class="programa">
       <summary>
-        <span class="marca-logo"><Icon name="codigo" size={20} /></span> {t('Otro programa', 'Un altre programa')}
+        <span class="marca-logo"><Icon name="codigo" size={20} /></span> {t('Otro programa', 'Un altre programa', 'Another program')}
       </summary>
       <p>
         {t(
           'Busca dónde se añade un servidor MCP remoto. Es de tipo HTTP, a veces llamado',
           'Busca on s’afegeix un servidor MCP remot. És de tipus HTTP, de vegades anomenat',
+          'Look for where to add a remote MCP server. It is of type HTTP, sometimes called',
         )}{' '}
-        <strong>Streamable HTTP</strong>{t(', y no lleva contraseña. La dirección es', ', i no té contrasenya. L’adreça és')} <code>{direccion}</code>.
+        <strong>Streamable HTTP</strong>{t(', y no lleva contraseña. La dirección es', ', i no té contrasenya. L’adreça és', ', and it has no password. The address is')} <code>{direccion}</code>.
       </p>
     </details>
 
-    <h2 id="preguntas">{t('Qué puedes preguntarle', 'Què li pots preguntar')}</h2>
+    <h2 id="preguntas">{t('Qué puedes preguntarle', 'Què li pots preguntar', 'What you can ask it')}</h2>
     <ul class="preguntas">
       <li>{t(
         '«¿Qué brechas ha tenido Iberdrola y qué datos se expusieron en cada una?»',
         '«Quines bretxes ha tingut Iberdrola i quines dades es van exposar en cadascuna?»',
+        '«What breaches has Iberdrola had and what data was exposed in each one?»',
       )}</li>
       <li>{t(
         '«¿En qué brechas de este mes se filtraron cuentas bancarias?»',
         '«En quines bretxes d’aquest mes es van filtrar comptes bancaris?»',
+        '«In which breaches this month were bank accounts leaked?»',
       )}</li>
       <li>{t(
         '«¿Cuántas brechas de riesgo muy alto se publicaron en 2026?»',
         '«Quantes bretxes de risc molt alt es van publicar el 2026?»',
+        '«How many very high risk breaches were published in 2026?»',
       )}</li>
     </ul>
 
@@ -205,44 +225,51 @@ const programas = [
       {t(
         'Si preguntas por una empresa concreta, tu asistente recibe el texto completo y sus fuentes. En las búsquedas más amplias recibe hasta diez resúmenes, con el enlace a cada ficha.',
         'Si preguntes per una empresa concreta, l’assistent rep el text complet i les fonts. En les cerques més àmplies rep fins a deu resums, amb l’enllaç a cada fitxa.',
+        'If you ask about a specific company, your assistant receives the full text and its sources. In broader searches it receives up to ten summaries, with the link to each file.',
       )}
     </p>
 
-    <h2 id="cuidado">{t('Antes de fiarte de la respuesta', 'Abans de refiar-te de la resposta')}</h2>
+    <h2 id="cuidado">{t('Antes de fiarte de la respuesta', 'Abans de refiar-te de la resposta', 'Before trusting the answer')}</h2>
     <ul>
       <li>
-        <strong>{t('Abre la ficha.', 'Obre la fitxa.')}</strong> {t(
+        <strong>{t('Abre la ficha.', 'Obre la fitxa.', 'Open the file.')}</strong> {t(
           'Tu asistente puede equivocarse o dejarse algo. Compruébalo en el enlace antes de citarlo.',
           'L’assistent es pot equivocar o deixar-se alguna cosa. Comprova-ho a l’enllaç abans de citar-ho.',
+          'Your assistant may be wrong or miss something. Check it in the link before citing it.',
         )}
       </li>
       <li>
-        <strong>{t('El registro es parcial.', 'El registre és parcial.')}</strong> {t(
+        <strong>{t('El registro es parcial.', 'El registre és parcial.', 'The registry is partial.')}</strong> {t(
           'Que una empresa no aparezca no significa que nunca haya sufrido una brecha. El riesgo es una',
           'Que una empresa no hi aparegui no vol dir que no hagi patit mai cap bretxa. El risc és una',
-        )} <a href={enlace('/criterios/#riesgo')}>{t('estimación nuestra', 'estimació nostra')}</a>.
+          'That a company does not appear does not mean it has never suffered a breach. Risk is a',
+        )} <a href={enlace('/criterios/#riesgo')}>{t('estimación nuestra', 'estimació nostra', 'our estimate')}</a>.
       </li>
       <li>
-        <strong>{t('Cuida lo que escribes.', 'Vigila què escrius.')}</strong> {t(
+        <strong>{t('Cuida lo que escribes.', 'Vigila què escrius.', 'Mind what you write.')}</strong> {t(
           'La conversación la procesa la empresa de tu asistente, con sus propias normas. No pongas ahí tus datos personales. A nosotros solo nos llega la búsqueda y no la guardamos.',
           'L’empresa de l’assistent processa la conversa amb les seves pròpies normes. No hi posis dades personals. A nosaltres només ens arriba la cerca i no la desem.',
+          'Your assistant’s company processes the conversation, with its own rules. Do not put your personal data there. We only receive the search and we do not store it.',
         )}
       </li>
       <li>
         <strong>{t(
           'Es para consultar, no para copiar el registro.',
           'És per fer consultes. No es pot copiar tot el registre.',
+          'It is for querying, not for copying the registry.',
         )}</strong> {t(
           'Si te conectas desde tu ordenador, por ejemplo con Claude Code, puedes hacer 100 búsquedas al día.',
           'Si t’hi connectes des de l’ordinador, per exemple amb Claude Code, pots fer 100 cerques al dia.',
+          'If you connect from your computer, for example with Claude Code, you can make 100 searches per day.',
         )}
       </li>
       <li>
         <strong>{t(
           'Si prefieres no contar de quién eres cliente,',
           'Si prefereixes no dir de qui ets client,',
-        )}</strong> {t('usa', 'fes servir')}{' '}
-        <a href={enlace('/mis-empresas/')}>{t('Mis empresas', 'Les meves empreses')}</a>{t(': la lista no sale de tu navegador.', '. La llista no surt del navegador.')}
+          'If you prefer not to say which companies you are a customer of,',
+        )}</strong> {t('usa', 'fes servir', 'use')}{' '}
+        <a href={enlace('/mis-empresas/')}>{t('Mis empresas', 'Les meves empreses', 'My companies')}</a>{t(': la lista no sale de tu navegador.', '. La llista no surt del navegador.', ': the list does not leave your browser.')}
       </li>
     </ul>
   </article>
