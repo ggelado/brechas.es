@@ -13,31 +13,34 @@ export const prerender = false
 ---
 
 <Layout
-  title={t('Avisar de una brecha de seguridad', 'Avisar d’una bretxa de seguretat')}
+  title={t('Avisar de una brecha de seguridad', 'Avisar d’una bretxa de seguretat', 'Report a security breach')}
   description={t(
     'Comunica una posible filtración sin dejar tu nombre ni tu correo. No envíes datos personales ni archivos.',
     'Comunica una possible filtració sense deixar el nom ni el correu. No enviïs dades personals ni fitxers.',
+    'Report a possible data leak without giving your name or email. Do not send personal data or files.',
   )}
 >
   <article>
-    <h1>{t('Avisar de una brecha de seguridad', 'Avisar d’una bretxa de seguretat')}</h1>
+    <h1>{t('Avisar de una brecha de seguridad', 'Avisar d’una bretxa de seguretat', 'Report a security breach')}</h1>
     <p>
       {t(
         '¿Conoces un incidente que aún no se ha hecho público? Cuéntanos qué empresa está implicada, cuándo ocurrió y cómo podemos contrastarlo. También puedes corregir una ficha.',
         'Saps d’algun incident que encara no s’hagi fet públic? Explica’ns quina empresa hi està implicada, quan va passar i com ho podem contrastar. També pots corregir una fitxa.',
+        'Do you know of an incident that has not been made public yet? Tell us which company is involved, when it happened and how we can verify it. You can also correct a file.',
       )}
     </p>
-    <h2>{t('Sin dar tu nombre ni tu correo', 'Sense donar el nom ni el correu')}</h2>
+    <h2>{t('Sin dar tu nombre ni tu correo', 'Sense donar el nom ni el correu', 'Without giving your name or email')}</h2>
     <p>
       {t(
         'El navegador cifra el mensaje antes de enviarlo. No incluyas información que te identifique, contraseñas, documentos ni datos de personas afectadas.',
         'El navegador xifra el missatge abans d’enviar-lo. No hi incloguis informació que t’identifiqui, contrasenyes, documents ni dades de persones afectades.',
+        'The browser encrypts the message before sending it. Do not include information that identifies you, passwords, documents or data of affected people.',
       )}
     </p>
     <form id="aviso" method="post" autocomplete="off" novalidate>
       <div class="carta" id="redaccion">
         <label for="texto">
-          {t('Tu aviso', 'El teu avís')}
+          {t('Tu aviso', 'El teu avís', 'Your notice')}
           <span class="sello" aria-hidden="true">
             <svg class="ondas" viewBox="0 0 64 28" fill="none" stroke="currentColor" stroke-width="1.2">
               {[3, 10, 17, 24].map((y) => (
@@ -66,7 +69,7 @@ export const prerender = false
           maxlength={maximo}
           rows="5"
           spellcheck="false"
-          placeholder={t('Escribe aquí lo que ha ocurrido…', 'Escriu aquí què ha passat…')}
+          placeholder={t('Escribe aquí lo que ha ocurrido…', 'Escriu aquí què ha passat…', 'Write here what happened…')}
           aria-describedby="ayuda estado"
         ></textarea>
         <div id="comprobacion"></div>
@@ -75,11 +78,11 @@ export const prerender = false
             <span class="cuenta">
               <span id="usados">0</span> / {maximo.toLocaleString(lang, { useGrouping: 'always' })}
             </span>
-            <span id="minimo">{t('Mínimo', 'Mínim')} {minimo} {t('caracteres', 'caràcters')}</span>
+            <span id="minimo">{t('Mínimo', 'Mínim', 'Minimum')} {minimo} {t('caracteres', 'caràcters', 'characters')}</span>
           </small>
           <button type="submit" disabled>
-            <span>{t('Enviar aviso cifrado', 'Envia l’avís xifrat')}</span>
-            <span class="enviando">{t('Cifrando y enviando…', 'S’està xifrant i enviant…')}</span>
+            <span>{t('Enviar aviso cifrado', 'Envia l’avís xifrat', 'Send encrypted notice')}</span>
+            <span class="enviando">{t('Cifrando y enviando…', 'S’està xifrant i enviant…', 'Encrypting and sending…')}</span>
             <svg
               width="20"
               height="20"
@@ -132,17 +135,18 @@ export const prerender = false
             />
           </g>
         </svg>
-        <h2 id="recibido">{t('Aviso recibido', 'Avís rebut')}</h2>
+        <h2 id="recibido">{t('Aviso recibido', 'Avís rebut', 'Notice received')}</h2>
         <p id="gracias">{t(
           'Tu mensaje se ha guardado cifrado. Gracias por ayudarnos a investigar.',
           'Hem desat el teu missatge xifrat. Gràcies per ajudar-nos a investigar.',
+          'Your message has been saved encrypted. Thank you for helping us investigate.',
         )}</p>
         <div class="siguiente">
           <a href={enlace('/#registro')}>
-            {t('Volver al registro', 'Torna al registre')} <Icon name="arrow" size={17} />
+            {t('Volver al registro', 'Torna al registre', 'Return to the registry')} <Icon name="arrow" size={17} />
           </a>
           <button type="button" id="otro">
-            {t('Enviar otro aviso', 'Envia un altre avís')}
+            {t('Enviar otro aviso', 'Envia un altre avís', 'Send another notice')}
           </button>
         </div>
       </section>
@@ -150,6 +154,7 @@ export const prerender = false
         {t(
           'El formulario necesita JavaScript para cifrar tu aviso. Si el contador no responde, comprueba que esté habilitado y recarga la página.',
           'El formulari necessita JavaScript per xifrar l’avís. Si el comptador no respon, comprova que estigui activat i torna a carregar la pàgina.',
+          'The form needs JavaScript to encrypt your notice. If the counter does not respond, check that it is enabled and reload the page.',
         )}
       </div>
       <div role="status" id="estado"></div>
@@ -158,23 +163,27 @@ export const prerender = false
       {t(
         'El buzón conserva el aviso cifrado durante 30 días. No podemos responderte por esta vía. Ningún canal garantiza anonimato absoluto. Al enviarlo, Turnstile, de Cloudflare, comprueba que no eres un programa.',
         'La bústia conserva l’avís xifrat durant 30 dies. No et podem respondre per aquesta via. Cap canal garanteix l’anonimat absolut. Quan l’envies, Turnstile, de Cloudflare, comprova que no ets un programa.',
-      )} <a href={enlace('/criterios/#privacidad')}>{t('Más sobre privacidad', 'Més informació sobre privacitat')}</a>
+        'The mailbox keeps the encrypted notice for 30 days. We cannot reply to you through this channel. No channel guarantees absolute anonymity. When sending it, Turnstile, from Cloudflare, checks that you are not a program.',
+      )} <a href={enlace('/criterios/#privacidad')}>{t('Más sobre privacidad', 'Més informació sobre privacitat', 'More about privacy')}</a>
     </p>
-    <h2>{t('Por correo electrónico', 'Per correu electrònic')}</h2>
+    <h2>{t('Por correo electrónico', 'Per correu electrònic', 'By email')}</h2>
     <p id="correo">
-      {t('Escribe a', 'Escriu a')} <a href="mailto:aviso@brechas.es">aviso@brechas.es</a> {t(
+      {t('Escribe a', 'Escriu a', 'Write to')} <a href="mailto:aviso@brechas.es">aviso@brechas.es</a> {t(
         'si quieres que podamos responderte. El correo revela tu dirección a',
         'si vols que et puguem respondre. El correu revela la teva adreça a',
-      )} <a href={enlace('/criterios/#responsable')}>{t('quien gestiona la web', 'qui gestiona el web')}</a> {t(
+        'if you would like us to be able to reply to you. Email reveals your address to',
+      )} <a href={enlace('/criterios/#responsable')}>{t('quien gestiona la web', 'qui gestiona el web', 'who runs the website')}</a> {t(
         'y puede incluir otros datos que te identifiquen. La primera revisión está automatizada y los mensajes más sencillos reciben una respuesta automática.',
         'i pot incloure altres dades que t’identifiquin. La primera revisió està automatitzada i els missatges més senzills reben una resposta automàtica.',
+        'and may include other data that identifies you. The first review is automated and the simplest messages receive an automatic reply.',
       )}
-      <a href={enlace('/criterios/#correo')}>{t('Cómo tratamos esos datos', 'Com tractem aquestes dades')}</a>
+      <a href={enlace('/criterios/#correo')}>{t('Cómo tratamos esos datos', 'Com tractem aquestes dades', 'How we handle that data')}</a>
     </p>
     <p id="pendiente" hidden>
       {t(
         'El buzón de correo todavía no está verificado. Mientras tanto, utiliza el formulario.',
         'La bústia de correu encara no està verificada. Mentrestant, fes servir el formulari.',
+        'The email mailbox is not yet verified. Meanwhile, use the form.',
       )}
     </p>
   </article>
