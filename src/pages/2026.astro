@@ -13,8 +13,8 @@ import '../styles/anuario.css'
 
 export const prerender = true
 
-const { ca, t, enlace, lang } = idioma(Astro.url)
-const a = anuario(registro(ca).brechas)
+const { ca, en, t, enlace, lang } = idioma(Astro.url)
+const a = anuario(registro(ca, en).brechas)
 const { ancho, trazos } = huellaAnual(a.fichas)
 // Un mismo dibujo para las dos huellas. Los surcos se recorren de fuera hacia dentro.
 const grupos = a.niveles.map(({ cantidad }, i) => {
@@ -22,7 +22,7 @@ const grupos = a.niveles.map(({ cantidad }, i) => {
   return trazos.slice(inicio, inicio + cantidad)
 })
 const anio = anioInforme
-const lista = ruta('brechas', { anio }, ca)
+const lista = ruta('brechas', { anio }, ca, en)
 const resumen = enlace('/2026/resumen.png')
 const ultimo = a.ultimoAviso!
 const mesPico = a.meses.findIndex((mes) => mes.length === a.maximo)
@@ -67,31 +67,31 @@ const orbita = marcas.map((b, i) => {
     lineas: corte > 0 ? [b.nombre.slice(0, corte), b.nombre.slice(corte + 1)] : [b.nombre],
   }
 })
-const titulo = t('La huella de 2026', 'L’empremta del 2026')
+const titulo = t('La huella de 2026', 'L’empremta del 2026', 'The 2026 footprint')
 ---
 
 <Layout
   anuario
-  title={titulo + t(' · Brechas de seguridad en España', ' · Bretxes de seguretat a Espanya')}
+  title={titulo + t(' · Brechas de security en España', ' · Bretxes de seguretat a Espanya', ' · Security breaches in Spain')}
   description={ca
     ? 'Un recorregut interactiu pels ' + a.total + ' avisos de bretxes del 2026 a Espanya. Explora els sectors, les dades en risc i quant es va trigar a avisar.'
     : 'Un recorrido interactivo por los ' + a.total + ' avisos de brechas de 2026 en España. Explora los sectores, los datos en riesgo y cuánto se tardó en avisar.'}
   revision={a.revision}
 >
   <Fragment slot="acciones">
-    <button class="abrir-compartir" type="button" aria-label={t('Compartir', 'Comparteix')} data-dialogo="compartir" hidden>
+    <button class="abrir-compartir" type="button" aria-label={t('Compartir', 'Comparteix', 'Share')} data-dialogo="compartir" hidden>
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M12 15V3m-5 5 5-5 5 5M5 12H3.5v7a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-7H19" />
       </svg>
-      <span>{t('Compartir', 'Comparteix')}</span>
+      <span>{t('Compartir', 'Comparteix', 'Share')}</span>
     </button>
-    <a class="salir" href={enlace('/')} aria-label={t('Volver a brechas.es', 'Torna a brechas.es')}>
+    <a class="salir" href={enlace('/')} aria-label={t('Volver a brechas.es', 'Torna a brechas.es', 'Return to brechas.es')}>
       <Icon name="cerrar" size={24} />
     </a>
   </Fragment>
 
   <article class="relato" aria-label={titulo}>
-    <h1 class="sr">{t('Informe de brechas de seguridad en España de 2026', 'Informe de bretxes de seguretat a Espanya del 2026')}</h1>
+    <h1 class="sr">{t('Informe de brechas de security en España de 2026', 'Informe de bretxes de seguretat a Espanya del 2026', 'Security breach report in Spain 2026')}</h1>
     <svg class="sr" aria-hidden="true" width="0" height="0">
       <defs>
         {grupos.map((grupo, i) => (
@@ -104,17 +104,17 @@ const titulo = t('La huella de 2026', 'L’empremta del 2026')
     <div id="escenas">
       <section id="cap-1" class="escena cubierta" aria-labelledby="tit-1">
         <div class="texto">
-          <h2 id="tit-1">{t('La huella', 'L’empremta')}<br />{t('de 2026', 'del 2026')}</h2>
+          <h2 id="tit-1">{t('La huella', 'L’empremta', 'The footprint')}<br />{t('de 2026', 'del 2026', 'of 2026')}</h2>
           <p class="bajada">
             {ca
               ? a.total + ' avisos de bretxes a Espanya, ' + a.entidades + ' entitats. Cada traç és un avís i el color indica el risc estimat.'
               : a.total + ' avisos de brechas en España, ' + a.entidades + ' entidades. Cada trazo es un aviso y su color indica el riesgo estimado.'}
           </p>
           <a class="accion empezar" href="#cap-2">
-            {t('Ver el informe', 'Veure l’informe')} <Icon name="arrow" size={20} />
+            {t('Ver el informe', 'Veure l’informe', 'View the report')} <Icon name="arrow" size={20} />
           </a>
           <p class="corte">
-            {t('Último aviso del ', 'Últim avís ' + articleData(ultimo, 'de'))}<time datetime={ultimo}>{fecha(ultimo, false, ca)}</time>
+            {t('Último aviso del ', 'Últim avís ' + articleData(ultimo, 'de'), 'Latest notice of ')}<time datetime={ultimo}>{fecha(ultimo, false, ca, en)}</time>
           </p>
         </div>
         <svg class="impresion" viewBox="0 0 600 600" aria-hidden="true">
@@ -124,7 +124,7 @@ const titulo = t('La huella de 2026', 'L’empremta del 2026')
 
       <section id="cap-2" class="escena meses" aria-labelledby="tit-2">
         <div class="texto">
-          <h2 id="tit-2">{t('El ritmo del año', 'El ritme de l’any')}</h2>
+          <h2 id="tit-2">{t('El ritmo del año', 'El ritme de l’any', 'The pace of the year')}</h2>
           <p class="destacado" aria-live="polite" aria-atomic="true">
             <strong id="mes-total">{a.maximo}</strong>
             <span id="mes-nombre">{meses[mesPico].texto}</span>
@@ -134,10 +134,10 @@ const titulo = t('La huella de 2026', 'L’empremta del 2026')
                'Comptem els casos per data d’avís. La cobertura del registre varia i un pic d’avisos no implica més atacs.')}
           </p>
           <button type="button" class="detalle-anual" data-dialogo="avisos-mes" hidden>
-            {t('Ver los avisos del mes', 'Veure els avisos del mes')} <Icon name="arrow" />
+            {t('Ver los avisos del mes', 'Veure els avisos del mes', 'View this month’s notices')} <Icon name="arrow" />
           </button>
         </div>
-        <div class="grafica-meses" role="group" aria-label={t('Avisos por mes', 'Avisos per mes')}>
+        <div class="grafica-meses" role="group" aria-label={t('Avisos por mes', 'Avisos per mes', 'Notices per month')}>
           {meses.map(({ nombre, etiqueta, texto, n }, i) => {
             const alto = (150 * n) / a.maximo
             return (
@@ -156,22 +156,22 @@ const titulo = t('La huella de 2026', 'L’empremta del 2026')
 
       <section id="cap-3" class="escena sectores" aria-labelledby="tit-3">
         <div class="texto">
-          <h2 id="tit-3"><strong>{a.entidades}</strong> {t('entidades', 'entitats')}</h2>
+          <h2 id="tit-3"><strong>{a.entidades}</strong> {t('entidades', 'entitats', 'entities')}</h2>
           <p class="bajada">
             {ca
               ? 'Hi ha avisos de ' + a.empresas + ' empreses i ' + a.instituciones + ' institucions. ' + a.reiteradas + (a.reiteradas === 1 ? ' entitat apareix' : ' entitats apareixen') + ' més d’un cop durant l’any.'
               : 'Hay avisos de ' + a.empresas + ' empresas y ' + a.instituciones + ' instituciones. ' + a.reiteradas + (a.reiteradas === 1 ? ' entidad aparece' : ' entidades aparecen') + ' más de una vez en el año.'}
           </p>
-          <p class="matiz">{t('Una entidad puede tener varias fichas. El recuento por sector suma avisos.', 'Una entitat pot tenir diverses fitxes. El recompte per sector suma avisos.')}</p>
+          <p class="matiz">{t('Una entidad puede tener varias fichas. El recuento por sector suma avisos.', 'Una entitat pot tenir diverses fitxes. El recompte per sector suma avisos.', 'An entity may have several files. The count by sector adds up notices.')}</p>
           <button class="detalle-anual" type="button" data-dialogo="todos-sectores" hidden>
-            {t('Explorar los ', 'Explora els ')}{a.sectores.length} {t('sectores', 'sectors')} <Icon name="arrow" />
+            {t('Explorar los ', 'Explora els ', 'Explore the ')}{a.sectores.length} {t('sectores', 'sectors', 'sectors')} <Icon name="arrow" />
           </button>
         </div>
         <div class="ranking">
-          <h3>{t('Sectores con más avisos', 'Sectors amb més avisos')}</h3>
+          <h3>{t('Sectores con más avisos', 'Sectors amb més avisos', 'Sectors with most notices')}</h3>
           {a.sectores.slice(0,5).map(({ sector, cantidad }) => (
             <a href={ruta('brechas', { anio, sector: claveSector(sector) }, ca)}>
-              <NombreSector sector={sector} ca={ca} /><b>{cantidad}</b>
+              <NombreSector sector={sector} ca={ca} en={en} /><b>{cantidad}</b>
               <svg width="100%" height="8" aria-hidden="true">
                 <rect width="100%" height="8" rx="4" fill="currentColor" opacity=".14" />
                 <rect width={100 * cantidad / a.sectores[0].cantidad + '%'} height="8" rx="4" fill="currentColor" />
@@ -183,7 +183,7 @@ const titulo = t('La huella de 2026', 'L’empremta del 2026')
 
       <section id="cap-4" class="escena riesgos" aria-labelledby="tit-4">
         <div class="texto">
-          <h2 id="tit-4">{t('El color del riesgo', 'El color del risc')}</h2>
+          <h2 id="tit-4">{t('El color del riesgo', 'El color del risc', 'The color of risk')}</h2>
           <p class="bajada">
             {ca ? 'En ' + alto + ' dels ' + a.total + ' avisos, el risc estimat és alt o molt alt.'
               : 'En ' + alto + ' de los ' + a.total + ' avisos, el riesgo estimado es alto o muy alto.'}
@@ -192,7 +192,7 @@ const titulo = t('La huella de 2026', 'L’empremta del 2026')
             {a.niveles.map(({riesgo, cantidad}, i) => (
               <button type="button" data-nivel={i} aria-pressed="false" disabled>
                 <svg width="13" height="13" aria-hidden="true"><circle cx="6.5" cy="6.5" r="6.5" fill={tintas[i]} /></svg>
-                {nivel(riesgo, ca)} <strong>{cantidad}</strong>
+                {nivel(riesgo, ca, en)} <strong>{cantidad}</strong>
               </button>
             ))}
           </div>
@@ -200,7 +200,7 @@ const titulo = t('La huella de 2026', 'L’empremta del 2026')
             {ca ? 'El risc és una estimació editorial. En ' + a.pendientes + ' casos, l’abast encara està per confirmar.'
               : 'El riesgo es una estimación editorial. En ' + a.pendientes + ' casos, el alcance sigue por confirmar.'}
           </p>
-          <a class="detalle-anual" href={enlace('/criterios/#riesgo')}>{t('Cómo se estima el riesgo', 'Com s’estima el risc')} <Icon name="arrow" /></a>
+          <a class="detalle-anual" href={enlace('/criterios/#riesgo')}>{t('Cómo se estima el riesgo', 'Com s’estima el risc', 'How risk is estimated')} <Icon name="arrow" /></a>
         </div>
         <svg class="impresion" viewBox="0 0 600 600" aria-hidden="true">
           {tintas.map((color, i) => <use href={'#trazos-' + i} stroke={color} data-riesgo={i} />)}
@@ -209,14 +209,14 @@ const titulo = t('La huella de 2026', 'L’empremta del 2026')
 
       <section id="cap-5" class="escena personales" aria-labelledby="tit-5">
         <div class="texto">
-          <h2 id="tit-5">{t('Los datos en juego', 'Les dades en joc')}</h2>
+          <h2 id="tit-5">{t('Los datos en juego', 'Les dades en joc', 'The data at stake')}</h2>
           <p class="bajada">
             {ca
               ? 'El DNI, el NIE o el passaport apareixen entre les dades que es podrien haver exposat en ' + identificacion + ' avisos.'
               : 'El DNI, el NIE o el pasaporte figuran entre los datos que pudieron quedar expuestos en ' + identificacion + ' avisos.'}
           </p>
-          <p class="matiz">{t('Una ficha puede mencionar varios tipos de datos.', 'Una fitxa pot esmentar diversos tipus de dades.')}
-            <span class="solo-pantalla">{t(' Elige uno para ver qué hacer si te afecta.', ' Tria’n un per saber què has de fer si t’afecta.')}</span>
+          <p class="matiz">{t('Una ficha puede mencionar varios tipos de datos.', 'Una fitxa pot esmentar diversos tipus de dades.', 'A file can mention several types of data.')}]
+            <span class="solo-pantalla">{t(' Elige uno para ver qué hacer si te afecta.', ' Tria’n un per saber què has de fer si t’afecta.', ' Choose one to see what to do if it affects you.')}</span>
           </p>
         </div>
         <div class="fichero">
@@ -230,15 +230,15 @@ const titulo = t('La huella de 2026', 'L’empremta del 2026')
 
       <section id="cap-6" class="escena cadena" aria-labelledby="tit-6">
         <div class="texto">
-          <h2 id="tit-6">{t('Un ataque,', 'Un atac,')} {marcas.length}&nbsp;{t('marcas', 'marques')}</h2>
+          <h2 id="tit-6">{t('Un ataque,', 'Un atac,', 'One attack,')} {marcas.length}&nbsp;{t('marcas', 'marques', 'brands')}</h2>
           <p class="bajada">
             {t('Todas usaban Yotpo, un proveedor de reseñas y programas de fidelización para tiendas en línea.',
               'Totes feien servir Yotpo, un proveïdor de ressenyes i programes de fidelització per a botigues en línia.')}
           </p>
-          <p class="matiz solo-pantalla">{t('Elige una marca para leer su aviso.', 'Tria una marca per llegir-ne l’avís.')}</p>
-          <a class="detalle-anual" href={enlace('/proveedores/#yotpo')}>{t('Ver el caso de Yotpo', 'Veure el cas de Yotpo')} <Icon name="arrow" /></a>
+          <p class="matiz solo-pantalla">{t('Elige una marca para leer su aviso.', 'Tria una marca per llegir-ne l’avís.', 'Choose a brand to read its notice.')}]</p>
+          <a class="detalle-anual" href={enlace('/proveedores/#yotpo')}>{t('Ver el caso de Yotpo', 'Veure el cas de Yotpo', 'See the Yotpo case')} <Icon name="arrow" /></a>
         </div>
-        <svg class="orbita" viewBox="0 0 600 600" role="group" aria-label={t('Fichas relacionadas con Yotpo', 'Fitxes relacionades amb Yotpo')}>
+        <svg class="orbita" viewBox="0 0 600 600" role="group" aria-label={t('Fichas relacionadas con Yotpo', 'Fitxes relacionades amb Yotpo', 'Files related to Yotpo')}>
           <g aria-hidden="true">
             <circle cx="300" cy="286" r={giro} fill="none" stroke="currentColor" opacity=".23" stroke-dasharray="3 7" stroke-width="2" />
             {orbita.map(({ x, y }) => (
@@ -265,15 +265,16 @@ const titulo = t('La huella de 2026', 'L’empremta del 2026')
 
       <section id="cap-7" class="escena plazos-anuales" aria-labelledby="tit-7">
         <div class="texto">
-          <h2 id="tit-7">{t('¿Cuánto tardaron en avisar?', 'Quant van trigar a avisar?')}</h2>
+          <h2 id="tit-7">{t('¿Cuánto tardaron en avisar?', 'Quant van trigar a avisar?', 'How long did they take to report?')}</h2>
           <p class="bajada">
             {t('Solo contamos casos con fechas conocidas. El aviso puede ser un mensaje a los afectados o una publicación.',
-              'Només comptem casos amb dates conegudes. L’avís pot ser un missatge als afectats o una publicació.')}
+              'Només comptem casos amb dates conegudes. L’avís pot ser un missatge als afectats o una publicació.',
+              'We only count cases with known dates. The notice can be a message to the affected or a publication.')})
           </p>
-          <div class="plazo-selector" role="group" aria-label={t('Fecha de partida', 'Data de partida')}>
+          <div class="plazo-selector" role="group" aria-label={t('Fecha de partida', 'Data de partida', 'Start date')}>
             {plazos.map(({nombre}, i) => <button type="button" disabled data-plazo={i} aria-pressed={i===0}>{nombre}</button>)}
           </div>
-          <a href={enlace('/plazos/#leer')} class="detalle-anual">{t('Cómo leer los plazos', 'Com cal llegir els terminis')} <Icon name="arrow" /></a>
+          <a href={enlace('/plazos/#leer')} class="detalle-anual">{t('Cómo leer los plazos', 'Com cal llegir els terminis', 'How to read the deadlines')} <Icon name="arrow" /></a>
         </div>
         <div class="reloj" aria-live="polite">
           <svg viewBox="0 0 500 500" aria-hidden="true">
@@ -285,8 +286,8 @@ const titulo = t('La huella de 2026', 'L’empremta del 2026')
             <div data-tiempo={i}>
               <span>{nombre}</span>
               <strong>{mediana == null ? '—' : numero(mediana)}</strong>
-              <b>{mediana === 1 ? t('día', 'dia') : t('días', 'dies')}</b>
-              <span>Mediana de {casos}{casos === 1 ? t(' caso', ' cas') : ' casos'}</span>
+              <b>{mediana === 1 ? t('día', 'dia', 'day') : t('días', 'dies', 'days')}</b>
+              <span>Mediana de {casos}{casos === 1 ? t(' caso', ' cas', ' case') : ' cases'}</span>
             </div>
           ))}
         </div>
@@ -294,36 +295,38 @@ const titulo = t('La huella de 2026', 'L’empremta del 2026')
 
       <section id="cap-8" class="escena cierre" aria-labelledby="tit-8">
         <div class="texto">
-          <h2 id="tit-8">{t('¿Y tus datos?', 'I les teves dades?')}</h2>
+          <h2 id="tit-8">{t('¿Y tus datos?', 'I les teves dades?', 'And your data?')}</h2>
           <p class="bajada">{t('Elige las empresas de las que eres cliente y cruza sus avisos de todos los años. La lista se guarda solo en tu dispositivo.',
-            'Tria les empreses de les quals ets client i creua els avisos de tots els anys. La llista només es desa al teu dispositiu.')}</p>
+            'Tria les empreses de les quals ets client i creua els avisos de tots els anys. La llista només es desa al teu dispositiu.',
+            'Choose the companies you are a customer of and cross-reference their notices from all years. The list is saved only on your device.')})</p>
           <div class="salidas">
-            <a class="accion" href={enlace('/mis-empresas/')}>{t('Revisar mis empresas', 'Revisar les meves empreses')} <Icon name="arrow" size={20} /></a>
-            <a class="detalle-anual" href={lista}>{t('Ver los ', 'Veure els ')}{a.total} avisos <Icon name="arrow" /></a>
+            <a class="accion" href={enlace('/mis-empresas/')}>{t('Revisar mis empresas', 'Revisar les meves empreses', 'Review my companies')} <Icon name="arrow" size={20} /></a>
+            <a class="detalle-anual" href={lista}>{t('Ver los ', 'Veure els ', 'View the ')}{a.total} notices <Icon name="arrow" /></a>
           </div>
         </div>
         <div class="lamina">
           <a href={resumen} download={'brechas-2026-' + lang + '.png'}>
-            <img src={resumen} alt={t('Resumen visual de las brechas de 2026', 'Resum visual de les bretxes del 2026')} width="1080" height="1920" loading="lazy" />
-            <span>{t('Descargar resumen', 'Descarrega el resum')} <Icon name="instalar" /></span>
+            <img src={resumen} alt={t('Resumen visual de las brechas de 2026', 'Resum visual de les bretxes del 2026', 'Visual summary of 2026 breaches')} width="1080" height="1920" loading="lazy" />
+            <span>{t('Descargar resumen', 'Descarrega el resum', 'Download summary')} <Icon name="instalar" /></span>
           </a>
         </div>
         <div class="fuentes-impresas">
-          <h3>{t('Fuentes y método', 'Fonts i mètode')}</h3>
+          <h3>{t('Fuentes y método', 'Fonts i mètode', 'Sources and method')}</h3>
           <p>{t('Registro parcial de brechas.es. Cada ficha corresponde a un aviso. Un incidente puede afectar a varias entidades.',
-                'Registre parcial de brechas.es. Cada fitxa correspon a un avís. Un incident pot afectar diverses entitats.')}</p>
+                'Registre parcial de brechas.es. Cada fitxa correspon a un avís. Un incident pot afectar diverses entitats.',
+                'Partial registry of brechas.es. Each file corresponds to a notice. An incident can affect several entities.')})</p>
           <a href={lista}>{'brechas.es' + lista}</a>
           <a href={enlace('/mis-empresas/')}>{'brechas.es' + enlace('/mis-empresas/')}</a>
         </div>
       </section>
     </div>
 
-    <nav id="mandos" aria-label={t('Navegación del informe', 'Navegació de l’informe')} hidden>
+    <nav id="mandos" aria-label={t('Navegación del informe', 'Navegació de l’informe', 'Report navigation')} hidden>
       <button type="button" class="indice-anual" data-dialogo="indice" hidden>
         <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
           {[2,11].flatMap(x=>[2,11].map(y=><rect x={x} y={y} width="6.5" height="6.5" rx="1"/>))}
         </svg>
-        <span>{t('Índice y fuentes', 'Índex i fonts')}</span>
+        <span>{t('Índice y fuentes', 'Índex i fonts', 'Index and sources')}</span>
       </button>
       <div class="progreso">
         {capitulos.map((nombre, i) => (
@@ -331,15 +334,15 @@ const titulo = t('La huella de 2026', 'L’empremta del 2026')
         ))}
       </div>
       <span class="contador" aria-hidden="true"><span id="actual">1</span> / {capitulos.length}</span>
-      <button type="button" class="redondo" id="reproducir" aria-label={t('Reproducir', 'Reprodueix')} aria-pressed="false">
+      <button type="button" class="redondo" id="reproducir" aria-label={t('Reproducir', 'Reprodueix', 'Play')} aria-pressed="false">
         <svg viewBox="0 0 24 24" fill="currentColor" width="22" height="22" aria-hidden="true">
           <path d="M7 4 20 12 7 20Z" /><path d="M6 5H10V19H6ZM14 5H18V19H14Z" />
         </svg>
       </button>
-      <button type="button" class="redondo" id="anterior" aria-label={t('Anterior', 'Anterior')} disabled>
+      <button type="button" class="redondo" id="anterior" aria-label={t('Anterior', 'Anterior', 'Previous')} disabled>
         <Icon name="back" size={20} />
       </button>
-      <button type="button" class="redondo" id="siguiente" aria-label={t('Siguiente', 'Següent')}>
+      <button type="button" class="redondo" id="siguiente" aria-label={t('Siguiente', 'Següent', 'Next')}>
         <Icon name="arrow" size={20} />
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20" aria-hidden="true">
           <path d="M4 10a8 8 0 1 1 1 7M4 4v6h6" />
@@ -348,62 +351,64 @@ const titulo = t('La huella de 2026', 'L’empremta del 2026')
     </nav>
     <p class="sr" id="anuncio" role="status"></p>
     <noscript>
-      <p>{t('Contamos las fichas del registro fechadas en 2026. La cobertura es parcial. ', 'Comptem les fitxes del registre datades el 2026. La cobertura és parcial. ')}
-        <a href={lista}>{t('Ver las fuentes', 'Veure les fonts')}</a></p>
+      <p>{t('Contamos las fichas del registro fechadas en 2026. La cobertura es parcial. ', 'Comptem les fitxes del registre datades el 2026. La cobertura és parcial. ', 'We count the files in the registry dated 2026. Coverage is partial. ')}
+        <a href={lista}>{t('Ver las fuentes', 'Veure les fonts', 'View sources')}</a></p>
     </noscript>
   </article>
 
   <dialog id="indice" aria-labelledby="titulo-indice">
-    <h2 id="titulo-indice">{t('Índice y fuentes', 'Índex i fonts')}</h2>
+    <h2 id="titulo-indice">{t('Índice y fuentes', 'Índex i fonts', 'Index and sources')}</h2>
     <ol>
       {capitulos.map((nombre,i) => <li><a href={'#cap-' + (i+1)}>{nombre} <Icon name="arrow" /></a></li>)}
     </ol>
-    <h3>{t('Cómo contamos los avisos', 'Com comptem els avisos')}</h3>
+    <h3>{t('Cómo contamos los avisos', 'Com comptem els avisos', 'How we count notices')}</h3>
     <p>
       {t('El informe reúne las fichas de brechas.es con fecha de aviso o publicación en 2026. Si se desconoce cuándo se envió un correo, la ficha explica la fecha utilizada.',
-        'L’informe recull les fitxes de brechas.es amb data d’avís o publicació del 2026. Si es desconeix quan es va enviar un correu, la fitxa explica la data utilitzada.')}
+        'L’informe recull les fitxes de brechas.es amb data d’avís o publicació del 2026. Si es desconeix quan es va enviar un correu, la fitxa explica la data utilitzada.',
+        'The report brings together brechas.es files with notice or publication date in 2026. If it is unknown when an email was sent, the file explains the date used.')})
     </p>
     <p>
       {t('El registro es parcial. Un incidente puede generar avisos de varias entidades. Las cifras cuentan fichas, no víctimas. ',
-        'El registre és parcial. Un incident pot generar avisos de diverses entitats. Les xifres compten fitxes, no víctimes. ')}
-      {t('Último aviso del ', 'Últim avís ' + articleData(ultimo, 'de'))}{fecha(ultimo,false,ca)}.
+        'El registre és parcial. Un incident pot generar avisos de diverses entitats. Les xifres compten fitxes, no víctimes. ',
+        'The registry is partial. An incident can generate notices from several entities. The figures count files, not victims. ')}
+      {t('Último aviso del ', 'Últim avís ' + articleData(ultimo, 'de'), 'Latest notice of ')}{fecha(ultimo,false,ca, en)}.
     </p>
-    <p><a href={lista}>{t('Fichas y fuentes de 2026', 'Fitxes i fonts del 2026')}</a> · <a href={enlace('/criterios/')}>{t('Criterios', 'Criteris')}</a></p>
-    <p><button class="detalle-anual" type="button" id="imprimir">{t('Imprimir el informe', 'Imprimeix l’informe')}</button></p>
+    <p><a href={lista}>{t('Fichas y fuentes de 2026', 'Fitxes i fonts del 2026', 'Files and sources of 2026')}</a> · <a href={enlace('/criterios/')}>{t('Criterios', 'Criteris', 'Criteria')}</a></p>
+    <p><button class="detalle-anual" type="button" id="imprimir">{t('Imprimir el informe', 'Imprimeix l’informe', 'Print the report')}</button></p>
   </dialog>
   <dialog id="avisos-mes" aria-labelledby="titulo-mes">
-    <h2 id="titulo-mes">{t('Avisos', 'Avisos')}</h2>
+    <h2 id="titulo-mes">{t('Avisos', 'Avisos', 'Notices')}</h2>
     {meses.map(({ casos }, i) => (
       <ul data-fichas={i} hidden>
         {casos.map(b=>(
           <li><a href={enlace('/brecha/' + b.slug + '/')}>
-            <span>{b.nombre}</span><time datetime={b.fecha}>{fecha(b.fecha, true, ca)}</time>
+            <span>{b.nombre}</span><time datetime={b.fecha}>{fecha(b.fecha, true, ca, en)}</time>
           </a></li>
         ))}
       </ul>
     ))}
   </dialog>
   <dialog id="todos-sectores" aria-labelledby="titulo-sectores">
-    <h2 id="titulo-sectores">{t('Avisos por sector', 'Avisos per sector')}</h2>
+    <h2 id="titulo-sectores">{t('Avisos por sector', 'Avisos per sector', 'Notices by sector')}</h2>
     <ul>
       {a.sectores.map(({ sector,cantidad })=>(
         <li><a href={ruta('brechas', { anio, sector: claveSector(sector) }, ca)}>
-          <NombreSector sector={sector} ca={ca} /><strong>{cantidad}</strong>
+          <NombreSector sector={sector} ca={ca} en={en} /><strong>{cantidad}</strong>
         </a></li>
       ))}
     </ul>
   </dialog>
   <dialog id="compartir" aria-labelledby="titulo-compartir">
-    <h2 id="titulo-compartir">{t('Comparte el informe', 'Comparteix l’informe')}</h2>
-    <p id="enlace-descripcion">{t('Enlace a este capítulo', 'Enllaç a aquest capítol')}</p>
+    <h2 id="titulo-compartir">{t('Comparte el informe', 'Comparteix l’informe', 'Share the report')}</h2>
+    <p id="enlace-descripcion">{t('Enlace a este capítulo', 'Enllaç a aquest capítol', 'Link to this chapter')}</p>
     <input type="text" readonly id="url-anual" aria-labelledby="enlace-descripcion" />
     <div class="salidas">
-      <button class="accion" id="copiar" type="button">{t('Copiar enlace', 'Copia l’enllaç')}</button>
-      <button class="detalle-anual" id="nativo" type="button" hidden>{t('Compartir', 'Comparteix')}</button>
+      <button class="accion" id="copiar" type="button">{t('Copiar enlace', 'Copia l’enllaç', 'Copy link')}</button>
+      <button class="detalle-anual" id="nativo" type="button" hidden>{t('Compartir', 'Comparteix', 'Share')}</button>
     </div>
     <p id="confirmacion" role="status"></p>
     <a class="detalle-anual" href={resumen} download={'brechas-2026-' + lang + '.png'}>
-      {t('Descargar resumen en PNG', 'Descarrega el resum en PNG')} <Icon name="instalar" />
+      {t('Descargar resumen en PNG', 'Descarrega el resum en PNG', 'Download PNG summary')} <Icon name="instalar" />
     </a>
   </dialog>
   <template id="cerrar-anual">
