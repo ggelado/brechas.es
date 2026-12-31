@@ -13,13 +13,32 @@ export const diasHastaAviso = ({ incidente, deteccion, aviso }: Fechas) => ({
   deteccion: entre(deteccion, aviso),
 })
 
-export const enDias = (n: number, ca = false) =>
-  ca ? (n === 1 ? '1 dia' : n + ' dies') : n === 1 ? '1 día' : n + ' días'
+export const enDias = (n: number, ca = false, en = false) =>
+  en ? (n === 1 ? '1 day' : n + ' days') : ca ? (n === 1 ? '1 dia' : n + ' dies') : n === 1 ? '1 día' : n + ' días'
 const pasaron = (n: number) => (n === 1 ? 'Pasó 1 día' : `Pasaron ${n} días`)
 
 /** «Pasaron 15 días desde el incidente hasta el aviso y 2 desde que se detectó». */
-export function frasePlazo(fechas: Fechas, ca = false) {
+export function frasePlazo(fechas: Fechas, ca = false, en = false) {
   const { incidente, deteccion } = diasHastaAviso(fechas)
+  if (en) {
+    const vanPassar = (n: number) => (n === 1 ? '1 day has passed' : `${n} days have passed`)
+    if (incidente === 0) return 'The notice arrived the same day as the incident.'
+    if (incidente !== null)
+      return (
+        vanPassar(incidente) +
+        ' between the incident and the notice' +
+        (deteccion === null || deteccion === incidente
+          ? ''
+          : deteccion === 0
+            ? ', which arrived the same day it was detected'
+            : ` and ${deteccion} since it was detected`) +
+        '.'
+      )
+    if (deteccion === null) return ''
+    return deteccion === 0
+      ? 'The notice arrived the same day it was detected.'
+      : vanPassar(deteccion) + ' since it was detected until the notice.'
+  }
   if (ca) {
     const vanPassar = (n: number) => (n === 1 ? 'Va passar 1 dia' : `Van passar ${n} dies`)
     if (incidente === 0) return 'L’avís va arribar el mateix dia de l’incident.'

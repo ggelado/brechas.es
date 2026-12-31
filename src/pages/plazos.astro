@@ -12,9 +12,9 @@ import { diasHastaAviso, enDias, mediana } from '../data/plazos'
 import { articleData, avisoDel, fecha } from '../data/registro'
 import { idioma } from '../data/idioma'
 
-const { ca, t, enlace } = idioma(Astro.url)
+const { ca, en, t, enlace } = idioma(Astro.url)
 export const prerender = true
-const { brechas } = registro(ca)
+const { brechas } = registro(ca, en)
 
 const casos = brechas.map((b) => ({ ...b, dias: diasHastaAviso(b) }))
 type Desde = 'incidente' | 'deteccion'
@@ -28,11 +28,11 @@ const deteccion = ordenados('deteccion')
 const total = casos.filter((c) => c.dias.incidente !== null || c.dias.deteccion !== null).length
 
 const tramos: [string, number, number][] = [
-  [t('Hasta 3 días', 'Fins a 3 dies'), 0, 3],
-  [t('De 4 a 7 días', 'De 4 a 7 dies'), 4, 7],
-  [t('De 8 a 14 días', 'De 8 a 14 dies'), 8, 14],
-  [t('De 15 a 30 días', 'De 15 a 30 dies'), 15, 30],
-  [t('Más de 30 días', 'Més de 30 dies'), 31, Infinity],
+  [t('Hasta 3 días', 'Fins a 3 dies', 'Up to 3 days'), 0, 3],
+  [t('De 4 a 7 días', 'De 4 a 7 dies', 'From 4 to 7 days'), 4, 7],
+  [t('De 8 a 14 días', 'De 8 a 14 dies', 'From 8 to 14 days'), 8, 14],
+  [t('De 15 a 30 días', 'De 15 a 30 dies', 'From 15 to 30 days'), 15, 30],
+  [t('Más de 30 días', 'Més de 30 dies', 'More than 30 days'), 31, Infinity],
 ]
 const repartir = (lista: { n: number }[]) =>
   tramos.map(([nombre, min, max]): [string, number] => [
@@ -42,23 +42,23 @@ const repartir = (lista: { n: number }[]) =>
 const bloques = [
   {
     id: 'incidente',
-    titulo: t('Desde el incidente', 'Des de l’incident'),
+    titulo: t('Desde el incidente', 'Des de l’incident', 'From the incident'),
     texto: t(
       'Días entre el primer día del incidente y el aviso, cuando las fuentes dan las dos fechas.',
       'Dies entre el primer dia de l’incident i l’avís, quan les fonts donen totes dues dates.',
     ),
     lista: incidente,
-    verbo: t('Ocurrió el', 'Va passar'),
+    verbo: t('Ocurrió el', 'Va passar', 'It happened on'),
   },
   {
     id: 'deteccion',
-    titulo: t('Desde que se detectó', 'Des que es va detectar'),
+    titulo: t('Desde que se detectó', 'Des que es va detectar', 'From detection'),
     texto: t(
       'Días entre el momento en que la entidad supo del problema y el aviso.',
       'Dies entre el moment en què l’entitat va tenir coneixement del problema i l’avís.',
     ),
     lista: deteccion,
-    verbo: t('Se detectó el', 'Es va detectar'),
+    verbo: t('Se detectó el', 'Es va detectar', 'It was detected on'),
   },
 ]
 const medianas = [mediana(incidente.map((c) => c.n)), mediana(deteccion.map((c) => c.n))]
@@ -78,11 +78,11 @@ const medianas = [mediana(incidente.map((c) => c.n)), mediana(deteccion.map((c) 
   <div class="cifras registros">
     <a class="back" href={enlace('/')}>
       <Icon name="back" />
-      {t('Portada', 'Inici')}
+      {t('Portada', 'Inici', 'Home')}
     </a>
-    <h1>{t('Cuánto tardan en avisar', 'Quant triguen a avisar')}</h1>
+    <h1>{t('Cuánto tardan en avisar', 'Quant triguen a avisar', 'How long they take to report')}</h1>
     <p class="entradilla">
-      {t('La primera petición de nuestro', 'La primera petició del nostre')} <a href={enlace('/manifiesto/')}>{t('manifiesto', 'manifest')}</a> {t(
+      {t('La primera petición de nuestro', 'La primera petició del nostre', 'Our first request in our')} <a href={enlace('/manifiesto/')}>{t('manifiesto', 'manifest', 'manifesto')}</a> {t(
         'es que las empresas nos avisen en cuanto sepan que una filtración compromete nuestros datos. Esto es lo que tardan.',
         'és que les empreses ens avisin tan bon punt sàpiguen que una filtració compromet les nostres dades. Això és el que triguen.',
       )}
@@ -90,16 +90,16 @@ const medianas = [mediana(incidente.map((c) => c.n)), mediana(deteccion.map((c) 
     <dl class="claves tres">
       <div>
         <dt>
-          {t('días de mediana desde el incidente', 'dies de mediana des de l’incident')}
+          {t('días de mediana desde el incidente', 'dies de mediana des de l’incident', 'median days from the incident')}
           <small>
-            {t('la mitad tardó eso o más, en', 'la meitat va trigar això o més, en')} <b>{incidente.length}</b> casos
+            {t('la mitad tardó eso o más, en', 'la meitat va trigar això o més, en', 'half took that or more, in')} <b>{incidente.length}</b> casos
           </small>
         </dt>
         <dd>{decimal(medianas[0])}</dd>
       </div>
       <div>
         <dt>
-          {t('días de mediana desde que se detectó', 'dies de mediana des que es va detectar')}
+          {t('días de mediana desde que se detectó', 'dies de mediana des que es va detectar', 'median days from detection')}
           <small>
             {t('la mitad tardó eso o más, en', 'la meitat va trigar això o més, en')} <b>{deteccion.length}</b> casos
           </small>
@@ -108,9 +108,9 @@ const medianas = [mediana(incidente.map((c) => c.n)), mediana(deteccion.map((c) 
       </div>
       <div>
         <dt>
-          {t('brechas con alguna de estas fechas', 'bretxes amb alguna d’aquestes dates')}
+          {t('brechas con alguna de estas fechas', 'bretxes amb alguna d’aquestes dates', 'breaches with any of these dates')}
           <small>
-            {t('de las', 'de les')} <b>{brechas.length}</b> {t('del registro', 'del registre')}
+            {t('de las', 'de les', 'of the')} <b>{brechas.length}</b> {t('del registro', 'del registre', 'of the registry')}
           </small>
         </dt>
         <dd>{total}</dd>
@@ -127,31 +127,31 @@ const medianas = [mediana(incidente.map((c) => c.n)), mediana(deteccion.map((c) 
     </div>
 
     <section aria-labelledby="leer">
-      <h2 id="leer">{t('Cómo leer estos datos', 'Com cal llegir aquestes dades')}</h2>
+      <h2 id="leer">{t('Cómo leer estos datos', 'Com cal llegir aquestes dades', 'How to read this data')}</h2>
       <ul class="notas">
         <li>
-          <strong>{t('Tardar no siempre es incumplir.', 'Trigar no sempre implica incomplir la llei.')}</strong> {t(
+          <strong>{t('Tardar no siempre es incumplir.', 'Trigar no sempre implica incomplir la llei.', 'Taking time does not always mean breaking the law.')}</strong> {t(
             'Una entidad puede no haberse enterado hasta semanas después o necesitar tiempo para saber a quién afecta.',
             'Una entitat pot haver trigat setmanes a assabentar-se’n o necessitar temps per saber a qui afecta.',
           )}
         </li>
         <li>
-          <strong>{t('Qué dice la ley.', 'Què diu la llei.')}</strong> {t(
+          <strong>{t('Qué dice la ley.', 'Què diu la llei.', 'What the law says.')}</strong> {t(
             'Tiene 72 horas para avisar a la autoridad desde que conoce la brecha. A las personas debe avisarlas «sin dilación indebida», y solo si hay un alto riesgo para ellas. Son los',
             'Té 72 hores per avisar l’autoritat des que té coneixement de la bretxa. Ha d’avisar les persones «sense dilacions indegudes» i només si corren un risc alt. Ho estableixen els',
           )}{' '}
           <Externo href="https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX:32016R0679">
-            {t('artículos 33 y 34 del RGPD', 'articles 33 i 34 de l’RGPD')}
+            {t('artículos 33 y 34 del RGPD', 'articles 33 i 34 de l’RGPD', 'articles 33 and 34 of the GDPR')}
           </Externo>.
         </li>
         <li>
-          <strong>{t('Qué contamos como aviso.', 'Què comptem com a avís.')}</strong> {t(
+          <strong>{t('Qué contamos como aviso.', 'Què comptem com a avís.', 'What we count as notice.')}</strong> {t(
             'El día en que la entidad avisó a los afectados o lo hizo público. No es el día en que lo notificó a la autoridad, que no suele publicarse.',
             'El dia que l’entitat va avisar les persones afectades o ho va fer públic. La data en què ho va notificar a l’autoritat no se sol publicar i no la comptem com a avís.',
           )}
         </li>
         <li>
-          <strong>{t('Faltan muchos casos.', 'Hi falten molts casos.')}</strong> {t(
+          <strong>{t('Faltan muchos casos.', 'Hi falten molts casos.', 'Many cases are missing.')}</strong> {t(
             'Solo usamos días exactos que figuran en una fuente. Si la empresa no los da, no aparece aquí.',
             'Només fem servir dates exactes que figuren en alguna font. Si l’empresa no les facilita, no hi apareix.',
           )}
@@ -167,9 +167,9 @@ const medianas = [mediana(incidente.map((c) => c.n)), mediana(deteccion.map((c) 
           {lista.map((c) => (
             <Fila brecha={c}>
               <p class="pie">
-                {verbo} {ca && articleData(c.inicio)}{fecha(c.inicio, true, ca)} · {avisoDel(c.aviso, ca)}{fecha(c.aviso, true, ca)}
+                {verbo} {(ca || en) && articleData(c.inicio)}{fecha(c.inicio, true, ca, en)} · {avisoDel(c.aviso, ca, en)}{fecha(c.aviso, true, ca, en)}
               </p>
-              <strong slot="valor">{c.n === 0 ? t('Mismo día', 'El mateix dia') : enDias(c.n, ca)}</strong>
+              <strong slot="valor">{c.n === 0 ? t('Mismo día', 'El mateix dia', 'Same day') : enDias(c.n, ca, en)}</strong>
             </Fila>
           ))}
         </ol>
