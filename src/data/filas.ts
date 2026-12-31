@@ -25,11 +25,17 @@ const logoHtml = (id: string, inmediata: boolean) => {
   return `<img src="${esc(src)}" width="28" height="28" decoding="async" loading="${loading}" fetchpriority="low" alt="">`
 }
 
-export function pestanas(actual: Vista, filtros: Filtros, recuento: Recuento, ca: boolean) {
+export function pestanas(
+  actual: Vista,
+  filtros: Filtros,
+  recuento: Recuento,
+  ca: boolean,
+  en: boolean,
+) {
   return vistas
     .map((vista) => {
-      const url = ruta(vista, { ...filtros, orden: ordenDe(filtros.orden, vista) }, ca)
-      const nombre = sustantivo(vista, ca)
+      const url = ruta(vista, { ...filtros, orden: ordenDe(filtros.orden, vista) }, ca, en)
+      const nombre = sustantivo(vista, ca, en)
       const texto = nombre[0].toUpperCase() + nombre.slice(1)
       return `<a href="${esc(url)}"${vista === actual ? ' aria-current="true"' : ''}>${texto} <span>${recuento[vista]}</span></a>`
     })
@@ -42,22 +48,26 @@ export function gruposExplorar(
   sectores: string[],
   filtrar: (filtros: Filtros) => Caso[],
   ca: boolean,
+  en: boolean,
 ) {
-  const t = elegirIdioma(ca)
+  const t = elegirIdioma(ca, en)
   const anios = [...new Set(filtrar({}).map((b) => b.fecha.slice(0, 4)))]
   const grupos: Record<string, [string, Filtros][]> = {
-    [t('Año', 'Any')]: anios.map((anio) => [anio, { anio }]),
-    [t('Riesgo', 'Risc')]: riesgos.map((riesgo) => [nivel(riesgo, ca), { riesgo }]),
+    [t('Año', 'Any', 'Year')]: anios.map((anio) => [anio, { anio }]),
+    [t('Riesgo', 'Risc', 'Risk')]: riesgos.map((riesgo) => [nivel(riesgo, ca, en), { riesgo }]),
     Sector: sectores
-      .map((s): [string, Filtros] => [sectorLocal(s, ca), { sector: claveSector(s) }])
-      .sort(([a], [b]) => a.localeCompare(b, ca ? 'ca' : 'es')),
-    [t('Datos', 'Dades')]: categoriasDato.map((c) => [ca ? c.ca : c.es, { dato: claveDeCategoria(c) }]),
-    Historial: [[t('Con más de una brecha', 'Amb més d’una bretxa'), { reiteradas: true }]],
+      .map((s): [string, Filtros] => [sectorLocal(s, ca, en), { sector: claveSector(s) }])
+      .sort(([a], [b]) => a.localeCompare(b, en ? 'en' : ca ? 'ca' : 'es')),
+    [t('Datos', 'Dades', 'Data')]: categoriasDato.map((c) => [
+      en ? c.conEs : ca ? c.ca : c.es,
+      { dato: claveDeCategoria(c) },
+    ]),
+    Historial: [[t('Con más de una brecha', 'Amb més d’una bretxa', 'More than one breach'), { reiteradas: true }]],
   }
   const enlace = ([texto, filtros]: [string, Filtros]) => {
     const total = contar(filtrar(filtros))[vista]
     return total
-      ? `<li><a href="${esc(ruta(vista, filtros, ca))}">${esc(texto)} <span>${total}</span></a></li>`
+      ? `<li><a href="${esc(ruta(vista, filtros, ca, en))}">${esc(texto)} <span>${total}</span></a></li>`
       : ''
   }
   return Object.entries(grupos)
@@ -68,8 +78,12 @@ export function gruposExplorar(
     .join('')
 }
 
-function leyendaHtml(empresas: (Distintivos & { revisar?: string | null | boolean })[], ca: boolean) {
-  const t = elegirIdioma(ca)
+function leyendaHtml(
+  empresas: (Distintivos & { revisar?: string | null | boolean })[],
+  ca: boolean,
+  en: boolean,
+) {
+  const t = elegirIdioma(ca, en)
   let pendiente = false
   let ibex = false
   let publica = false
@@ -84,11 +98,11 @@ function leyendaHtml(empresas: (Distintivos & { revisar?: string | null | boolea
     if (pendiente && ibex && publica && factura && participada) break
   }
   const items: [string, string][] = []
-  if (pendiente) items.push(['pendiente', t('Alcance por confirmar', 'Abast per confirmar')])
+  if (pendiente) items.push(['pendiente', t('Alcance por confirmar', 'Abast per confirmar', 'Scope to be confirmed')])
   if (ibex) items.push(['ibex', 'IBEX 35'])
-  if (publica) items.push(['publica', t('Sector público', 'Sector públic')])
+  if (publica) items.push(['publica', t('Sector público', 'Sector públic', 'Public sector')])
   if (factura) items.push(['factura', 'Factura +1.000 M€'])
-  if (participada) items.push(['participada', t('Participación pública', 'Participació pública')])
+  if (participada) items.push(['participada', t('Participación pública', 'Participació pública', 'Public participation')])
   if (!items.length) return ''
   return `<ul class="leyenda-lista" aria-hidden="true">${items
     .map(([clase, texto]) => `<li>${iconoUse(clase, 15)}${texto}</li>`)
@@ -99,13 +113,14 @@ function etiquetasIconosHtml(
   empresa: Distintivos & { nombre: string },
   porConfirmar: boolean,
   ca: boolean,
+  en: boolean,
 ) {
-  const t = elegirIdioma(ca)
+  const t = elegirIdioma(ca, en)
   const { nombre, ibex35, gran_empresa, publica, participacion_publica } = empresa
   const partes: string[] = []
   if (porConfirmar)
     partes.push(
-      `<span class="icono pendiente" role="img" aria-label="${t('Alcance por confirmar', 'Abast per confirmar')}">${iconoUse('pendiente', 17)}</span>`,
+      `<span class="icono pendiente" role="img" aria-label="${t('Alcance por confirmar', 'Abast per confirmar', 'Scope to be confirmed')}">${iconoUse('pendiente', 17)}</span>`,
     )
   if (ibex35) {
     if (ibex35 === nombre)
@@ -117,6 +132,7 @@ function etiquetasIconosHtml(
         t(
           `Pertenece al grupo ${ibex35}, que forma parte del IBEX 35`,
           `Pertany al grup ${ibex35}, que forma part de l’IBEX 35`,
+          `Belongs to the ${ibex35} group, which is part of the IBEX 35`,
         ),
       )
       partes.push(
@@ -126,7 +142,7 @@ function etiquetasIconosHtml(
   }
   if (publica) {
     const fija = publica === 'empresa' ? 'publica-empresa' : 'publica-organismo'
-    const label = publica === 'empresa' ? 'Empresa pública' : t('Organismo público', 'Organisme públic')
+    const label = publica === 'empresa' ? 'Empresa pública' : t('Organismo público', 'Organisme públic', 'Public body')
     partes.push(
       `<span class="icono ${fija}" role="img" aria-label="${label}">${iconoUse('publica', 17)}</span>`,
     )
@@ -136,7 +152,7 @@ function etiquetasIconosHtml(
       `<span class="icono factura" role="img" aria-label="Factura +1.000 M€">${iconoUse('factura', 17)}</span>`,
     )
   if (participacion_publica) {
-    const d = esc(t('Participación pública: ', 'Participació pública: ') + participacion_publica)
+    const d = esc(t('Participación pública: ', 'Participació pública: ', 'Public participation: ') + participacion_publica)
     partes.push(
       `<span class="icono" role="img" aria-label="${d}" data-d="${d}">${iconoUse('participada', 17)}</span>`,
     )
@@ -149,39 +165,40 @@ function etiquetasIconosHtml(
 const diferidas = {
   es: new WeakMap<Caso | Empresa, string>(),
   ca: new WeakMap<Caso | Empresa, string>(),
+  en: new WeakMap<Caso | Empresa, string>(),
 }
 
-function fila(dato: Caso | Empresa, inmediata: boolean, ca: boolean) {
-  const cache = ca ? diferidas.ca : diferidas.es
+function fila(dato: Caso | Empresa, inmediata: boolean, ca: boolean, en: boolean) {
+  const cache = en ? diferidas.en : ca ? diferidas.ca : diferidas.es
   if (!inmediata) {
     const guardada = cache.get(dato)
     if (guardada) return guardada
   }
   const caso = 'empresa' in dato
   const logo = logoHtml(caso ? dato.empresa : dato.id, inmediata)
-  const etiquetas = etiquetasIconosHtml(dato, caso && !!dato.revisar, ca)
+  const etiquetas = etiquetasIconosHtml(dato, caso && !!dato.revisar, ca, en)
   const nombre = `<strong>${logo}<span class="nombre">${esc(dato.nombre)}${etiquetas ? ' ' + etiquetas : ''}</span></strong>`
   const dia = caso ? dato.fecha : dato.ultima
-  const tiempo = `<time datetime="${esc(dia)}">${fecha(dia, true, ca)}</time>`
+  const tiempo = `<time datetime="${esc(dia)}">${fecha(dia, true, ca, en)}</time>`
   const html = caso
-    ? `<a class="row grid" href="${localizar('/brecha/', ca)}${esc(slug(dato))}/">${tiempo}${nombre}<span class="data">${esc(dato.resumen)}</span><span class="risk level${riesgos.indexOf(dato.riesgo)}">${esc(nivel(dato.riesgo, ca))}</span></a>`
-    : `<a class="row grid" href="${localizar('/empresa/', ca)}${esc(dato.id)}/">${nombre}<span>${Number(dato.brechas)}</span>${tiempo}</a>`
+    ? `<a class="row grid" href="${localizar('/brecha/', ca, en)}${esc(slug(dato))}/">${tiempo}${nombre}<span class="data">${esc(dato.resumen)}</span><span class="risk level${riesgos.indexOf(dato.riesgo)}">${esc(nivel(dato.riesgo, ca, en))}</span></a>`
+    : `<a class="row grid" href="${localizar('/empresa/', ca, en)}${esc(dato.id)}/">${nombre}<span>${Number(dato.brechas)}</span>${tiempo}</a>`
   if (!inmediata) cache.set(dato, html)
   return html
 }
 
 /** Una fila suelta, para las que se suman a la portada (`src/novedades.ts`). */
-export const filaBrecha = (brecha: Caso, ca: boolean) => fila(brecha, false, ca)
+export const filaBrecha = (brecha: Caso, ca: boolean, en: boolean) => fila(brecha, false, ca, en)
 
-const cabeceraDe = (vista: Vista, filtros: Filtros, ca: boolean) =>
-  cabecera(vista, filtros.orden, (orden) => ruta(vista, { ...filtros, orden }, ca), ca)
+const cabeceraDe = (vista: Vista, filtros: Filtros, ca: boolean, en: boolean) =>
+  cabecera(vista, filtros.orden, (orden) => ruta(vista, { ...filtros, orden }, ca, en), ca, en)
 
-export function filasBrechas(brechas: Caso[], filtros: Filtros = {}, inmediatas = 6, ca = false) {
-  const filas = brechas.map((b, i) => fila(b, i < inmediatas, ca)).join('')
-  return `<div id="brechas">${leyendaHtml(brechas, ca)}${cabeceraDe('brechas', filtros, ca)}${filas}</div>`
+export function filasBrechas(brechas: Caso[], filtros: Filtros = {}, inmediatas = 6, ca = false, en = false) {
+  const filas = brechas.map((b, i) => fila(b, i < inmediatas, ca, en)).join('')
+  return `<div id="brechas">${leyendaHtml(brechas, ca, en)}${cabeceraDe('brechas', filtros, ca, en)}${filas}</div>`
 }
 
-export function filasEmpresas(empresas: Empresa[], vista: Vista, filtros: Filtros = {}, ca = false) {
-  const filas = empresas.map((e, i) => fila(e, i < 6, ca)).join('')
-  return `<div id="empresas">${leyendaHtml(empresas, ca)}${cabeceraDe(vista, filtros, ca)}${filas}</div>`
+export function filasEmpresas(empresas: Empresa[], vista: Vista, filtros: Filtros = {}, ca = false, en = false) {
+  const filas = empresas.map((e, i) => fila(e, i < 6, ca, en)).join('')
+  return `<div id="empresas">${leyendaHtml(empresas, ca, en)}${cabeceraDe(vista, filtros, ca, en)}${filas}</div>`
 }

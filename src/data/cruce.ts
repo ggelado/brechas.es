@@ -84,10 +84,10 @@ const dibujos: Record<string, Omit<Cruzable, 'letra' | 'nombre'>> = {
  * Datos que se pueden juntar entre las brechas de varias empresas, en el orden en que se muestran.
  * La letra los abrevia en /datos/registro.json.
  */
-export const datosCruzables = (ca: boolean): Cruzable[] =>
+export const datosCruzables = (ca: boolean, en: boolean = false): Cruzable[] =>
   categoriasDato.map(({ letra, es, ca: enCatalan }) => ({
     letra,
-    nombre: ca ? enCatalan : es,
+    nombre: en ? es : ca ? enCatalan : es,
     ...dibujos[letra],
   }))
 export const cruzables = datosCruzables(false)
