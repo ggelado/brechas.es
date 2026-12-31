@@ -8,9 +8,9 @@ import Icon from '../components/Icon.astro'
 import { avisoDel, fecha } from '../data/registro'
 import { idioma } from '../data/idioma'
 
-const { ca, t, enlace } = idioma(Astro.url)
+const { ca, en, t, enlace } = idioma(Astro.url)
 export const prerender = true
-const { brechas, origenes } = registro(ca)
+const { brechas, origenes } = registro(ca, en)
 
 const todos = origenes
   .map((o) => ({ ...o, casos: brechas.filter((b) => b.origen === o.id) }))
@@ -37,44 +37,46 @@ const anonimos = brechas.filter((b) => b.proveedor_anonimo)
   <div class="cifras registros">
     <a class="back" href={enlace('/')}>
       <Icon name="back" />
-      {t('Portada', 'Inici')}
+      {t('Portada', 'Inici', 'Home')}
     </a>
-    <h1>{t('Proveedores atacados', 'Proveïdors atacats')}</h1>
+    <h1>{t('Proveedores atacados', 'Proveïdors atacats', 'Providers attacked')}</h1>
     <p class="entradilla">
       {t(
         'Muchas brechas no empiezan en la empresa a la que diste tus datos, sino en otra que trabaja para ella. Aquí agrupamos las que tienen el mismo origen.',
         'Moltes bretxes comencen en una empresa que treballa per a aquella a la qual vas donar les dades. Aquí agrupem les que tenen el mateix origen.',
+        'Many breaches do not start at the company you gave your data to, but at another that works for it. Here we group those with the same source.',
       )}
     </p>
     <dl class="claves tres">
       <div>
         <dt>
-          {t('casos con un proveedor sin nombrar', 'casos amb un proveïdor sense identificar')}
+          {t('casos con un proveedor sin nombrar', 'casos amb un proveïdor sense identificar', 'cases with an unnamed provider')}
           <small>{t(
             'la entidad dijo que fue un proveedor, pero no cuál',
             'l’entitat va dir que va ser un proveïdor, però no quin',
+            'the entity said it was a provider, but not which one',
           )}</small>
         </dt>
         <dd>{anonimos.length}</dd>
       </div>
       <div>
         <dt>
-          {t('casos con el origen identificado', 'casos amb l’origen identificat')}
-          <small>{t('por la entidad, la autoridad o la prensa', 'per l’entitat, l’autoritat o la premsa')}</small>
+          {t('casos con el origen identificado', 'casos amb l’origen identificat', 'cases with identified source')}
+          <small>{t('por la entidad, la autoridad o la prensa', 'per l’entitat, l’autoritat o la premsa', 'by the entity, the authority or the press')}</small>
         </dt>
         <dd>{identificados}</dd>
       </div>
       <div>
         <dt>
-          {t('ataques que afectaron a varias entidades', 'atacs que van afectar diverses entitats')}
-          <small>{t('con ficha en el registro', 'amb fitxa al registre')}</small>
+          {t('ataques que afectaron a varias entidades', 'atacs que van afectar diverses entitats', 'attacks that affected multiple entities')}
+          <small>{t('con ficha en el registro', 'amb fitxa al registre', 'with file in the registry')}</small>
         </dt>
         <dd>{grupos.length}</dd>
       </div>
     </dl>
 
     <section aria-labelledby="grupos">
-      <h2 id="grupos">{t('Un ataque, varias entidades', 'Un atac, diverses entitats')}</h2>
+      <h2 id="grupos">{t('Un ataque, varias entidades', 'Un atac, diverses entitats', 'One attack, multiple entities')}</h2>
       {grupos.map((o) => (
         <div class="grupo" id={o.id}>
           <h3>{o.nombre}</h3>
@@ -82,7 +84,7 @@ const anonimos = brechas.filter((b) => b.proveedor_anonimo)
           <ol class="filas">
             {o.casos.map((b) => (
               <Fila brecha={b}>
-                <p class="pie">{avisoDel(b.fecha, ca)}{fecha(b.fecha, true, ca)}</p>
+                <p class="pie">{avisoDel(b.fecha, ca, en)}{fecha(b.fecha, true, ca, en)}</p>
               </Fila>
             ))}
           </ol>
@@ -91,7 +93,7 @@ const anonimos = brechas.filter((b) => b.proveedor_anonimo)
     </section>
 
     <section aria-labelledby="identificados">
-      <h2 id="identificados">{t('Otros orígenes identificados', 'Altres orígens identificats')}</h2>
+      <h2 id="identificados">{t('Otros orígenes identificados', 'Altres orígens identificats', 'Other identified sources')}</h2>
       <p class="aclaracion">
         {t(
           'Algunos de estos ataques alcanzaron a más entidades que no han avisado o que no hemos podido documentar.',
@@ -104,14 +106,14 @@ const anonimos = brechas.filter((b) => b.proveedor_anonimo)
             <p class="matiz" {id}>
               <strong>{nombre}.</strong> {descripcion}
             </p>
-            <p class="pie">{avisoDel(b.fecha, ca)}{fecha(b.fecha, true, ca)}</p>
+            <p class="pie">{avisoDel(b.fecha, ca, en)}{fecha(b.fecha, true, ca, en)}</p>
           </Fila>
         ))}
       </ol>
     </section>
 
     <section aria-labelledby="sin-nombrar">
-      <h2 id="sin-nombrar">{t('No dijeron qué proveedor fue', 'No van dir quin proveïdor va ser')}</h2>
+      <h2 id="sin-nombrar">{t('No dijeron qué proveedor fue', 'No van dir quin proveïdor va ser', 'They did not say which provider it was')}</h2>
       <p class="aclaracion">
         {t(
           'Atribuyeron la brecha a un proveedor y no lo nombraron. Sin ese dato no puedes saber si otras empresas que tienen tus datos trabajan con él.',
@@ -121,7 +123,7 @@ const anonimos = brechas.filter((b) => b.proveedor_anonimo)
       <ol class="filas">
         {anonimos.map((b) => (
           <Fila brecha={b}>
-            <p class="pie">{avisoDel(b.fecha, ca)}{fecha(b.fecha, true, ca)}</p>
+            <p class="pie">{avisoDel(b.fecha, ca, en)}{fecha(b.fecha, true, ca, en)}</p>
           </Fila>
         ))}
       </ol>
@@ -130,8 +132,9 @@ const anonimos = brechas.filter((b) => b.proveedor_anonimo)
       {t(
         'Que una empresa comparta proveedor con otra no significa que su brecha tenga el mismo origen. Solo agrupamos casos cuando una fuente los relaciona. ¿Sabes qué proveedor falta?',
         'Que una empresa comparteixi proveïdor amb una altra no vol dir que la seva bretxa tingui el mateix origen. Només agrupem casos quan una font els relaciona. Saps quin proveïdor hi falta?',
+        'If a company shares a provider with another, it does not mean its breach has the same source. We only group cases when a source relates them. Do you know which provider is missing?',
       )}{' '}
-      <a href={enlace('/avisar/')}>{t('Cuéntanoslo', 'Explica’ns-ho')}</a>.
+      <a href={enlace('/avisar/')}>{t('Cuéntanoslo', 'Explica’ns-ho', 'Tell us')}</a>.
     </p>
   </div>
 </Layout>
