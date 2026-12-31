@@ -24,6 +24,12 @@ const mesAny = /* @__PURE__ */ new Intl.DateTimeFormat('ca-ES', {
   year: 'numeric',
 })
 
+const mesEn = /* @__PURE__ */ new Intl.DateTimeFormat('en-US', {
+  timeZone: 'UTC',
+  month: 'long',
+  year: 'numeric',
+})
+
 // Los nombres que en una frase llevan artículo: «del Ayuntamiento de Murcia», «de la Universidad de Cádiz».
 const conArticulo: [RegExp, string][] = [
   [
@@ -52,7 +58,8 @@ export function aEntitat(nombre: string) {
 }
 
 /** «de Endesa», «del Ayuntamiento de Murcia» o «de la Universidad de Cádiz». */
-export function de(nombre: string, ca = false) {
+export function de(nombre: string, ca = false, en = false) {
+  if (en) return 'of ' + nombre
   if (!ca) return (articuloDe(nombre) ?? 'de ') + nombre
   const article = articleCatala(nombre)
   if (!article) return (vocalInicial.test(nombre) ? 'd’' : 'de ') + nombre
@@ -69,21 +76,35 @@ function nombreCorto(nombre: string) {
 export function tituloBrecha(
   { nombre, fecha, resumen }: Pick<Resumen, 'nombre' | 'fecha' | 'resumen'>,
   ca = false,
+  en = false,
   total = 1,
 ) {
   nombre = nombreCorto(nombre)
   const anio = fecha.slice(0, 4)
-  const mes = (ca ? mesAny : mesAnio).format(new Date(fecha))
+  const mes = en ? mesEn.format(new Date(fecha)) : ca ? mesAny.format(new Date(fecha)) : mesAnio.format(new Date(fecha))
   // La misma entidad puede notificar varios incidentes incluso en el mismo mes.
   if (total > 1) {
     const dia = fecha.split('-').reverse().join('/')
-    const tipo = ca ? 'bretxa' : 'brecha'
+    const tipo = ca ? 'bretxa' : en ? 'breach' : 'brecha'
     return elegir(
       limites.titulo,
-      `${nombre}: ${tipo} ${ca ? 'de seguretat' : 'de seguridad'} (${dia})`,
-      `${nombre}: ${tipo} ${ca ? 'del' : 'del día'} ${dia}`,
+      `${nombre}: ${tipo} ${ca ? 'de seguretat' : en ? 'data breach' : 'de seguridad'} (${dia})`,
+      `${nombre}: ${tipo} ${ca ? 'del' : en ? 'on' : 'del día'} ${dia}`,
       `${nombre}: ${tipo} (${dia})`,
       `${nombre} (${dia})`,
+    )
+  }
+  if (en) {
+    const quien = de(nombre, false, true)
+    return elegir(
+      limites.titulo,
+      `Data breach ${quien} (${anio}) · ${resumen}`,
+      `Breach ${quien} (${anio}) · ${resumen}`,
+      `Breach ${quien} · ${resumen}`,
+      `Data breach ${quien} (${mes})`,
+      `Breach ${quien} (${mes})`,
+      `Breach ${quien} (${anio})`,
+      `${nombre} (${anio})`,
     )
   }
   if (ca) {
@@ -129,12 +150,18 @@ function frases(texto: string, minimo: number) {
 }
 
 /** Los hechos completos o, si no caben, sus primeras frases, con el titular delante si hay sitio. */
-export function descripcionBrecha({ hechos, titulo }: Pick<Brecha, 'hechos' | 'titulo'>, ca = false) {
+export function descripcionBrecha(
+  { hechos, titulo }: Pick<Brecha, 'hechos' | 'titulo'>,
+  ca = false,
+  en = false,
+) {
   if (hechos.length <= limites.descripcion) return hechos
   return (
     frases(`${titulo}. ${hechos}`, titulo.length + 2) ??
     frases(hechos, 80) ??
-    (ca
+    (en
+      ? `${titulo}. See the affected data, the response and what you can do.`
+      : ca
       ? elegir(
           limites.descripcion,
           `${titulo}. Consulta les dades afectades, la resposta de l’entitat i què pots fer.`,
@@ -145,25 +172,35 @@ export function descripcionBrecha({ hechos, titulo }: Pick<Brecha, 'hechos' | 't
   )
 }
 
-export const tituloEmpresa = (entidad: string, ca = false) => {
+export const tituloEmpresa = (entidad: string, ca = false, en = false) => {
   const nombre = nombreCorto(entidad)
-  return ca
+  const deEn = en ? de(nombre, false, true) : ''
+  return en
     ? elegir(
         limites.titulo,
-        `Bretxes de seguretat ${de(nombre, ca)}: historial i dades afectades`,
-        `Bretxes de seguretat ${de(nombre, ca)}: historial`,
-        `Bretxes de seguretat ${de(nombre, ca)}`,
-        `Bretxes ${de(nombre, ca)}`,
-        `${nombre}: bretxes`,
+        `Security breaches ${deEn}: history and affected data`,
+        `Security breaches ${deEn}: history`,
+        `Security breaches ${deEn}`,
+        `Breaches ${deEn}`,
+        `${nombre}: breaches`,
       )
-    : elegir(
-        limites.titulo,
-        `Brechas de seguridad ${de(nombre)}: historial y datos afectados`,
-        `Brechas de seguridad ${de(nombre)}: historial`,
-        `Brechas de seguridad ${de(nombre)}`,
-        `Brechas ${de(nombre)}`,
-        `${nombre}: brechas`,
-      )
+    : ca
+      ? elegir(
+          limites.titulo,
+          `Bretxes de seguretat ${de(nombre, ca)}: historial i dades afectades`,
+          `Bretxes de seguretat ${de(nombre, ca)}: historial`,
+          `Bretxes de seguretat ${de(nombre, ca)}`,
+          `Bretxes ${de(nombre, ca)}`,
+          `${nombre}: bretxes`,
+        )
+      : elegir(
+          limites.titulo,
+          `Brechas de seguridad ${de(nombre)}: historial y datos afectados`,
+          `Brechas de seguridad ${de(nombre)}: historial`,
+          `Brechas de seguridad ${de(nombre)}`,
+          `Brechas ${de(nombre)}`,
+          `${nombre}: brechas`,
+        )
 
 }
 
@@ -186,9 +223,20 @@ export function resumirHistorial(
   nombre: string,
   casos: Pick<Resumen, 'fecha' | 'riesgo'>[],
   ca = false,
+  en = false,
 ) {
   const [ultimo] = casos
-  const riesgo = nivel(ultimo.riesgo, ca).toLowerCase()
+  const riesgo = nivel(ultimo.riesgo, ca, en).toLowerCase()
+  if (en) {
+    const ultimoTexto = fecha(ultimo.fecha, false, false, en)
+    const primeroTexto = fecha(casos.at(-1)!.fecha, false, false, en)
+    if (casos.length === 1)
+      return `${nombre} has 1 documented breach, notified on ${ultimoTexto} and estimated risk ${riesgo}.`
+    const niveles = casos.every((c) => c.riesgo === ultimo.riesgo)
+      ? `${casos.length === 2 ? 'both' : 'all'} at ${riesgo} risk`
+      : porRiesgo(casos, false, en)
+    return `${nombre} has ${casos.length} documented breaches between ${primeroTexto} and ${ultimoTexto}: ${niveles}.`
+  }
   if (ca) {
     const article = articleCatala(nombre)
     const entitat = article.charAt(0).toUpperCase() + article.slice(1) + nombre
@@ -213,8 +261,19 @@ export function descripcionEmpresa(
   casos: Pick<Resumen, 'fecha' | 'riesgo'>[],
   historial: string | undefined = undefined,
   ca = false,
+  en = false,
 ) {
-  historial ??= resumirHistorial(nombre, casos, ca)
+  historial ??= resumirHistorial(nombre, casos, ca, en)
+  if (en)
+    return elegir(
+      limites.descripcion,
+      historial + ' See the affected data, the measures and the sources.',
+      historial + ' See the affected data and the sources.',
+      historial + ' See the sources.',
+      historial,
+      `${nombre} has ${casos.length} documented breaches, the latest on ${fecha(casos[0].fecha, false, false, en)}. See the affected data and the sources.`,
+      `${nombre}: ${casos.length} documented breaches. Latest notice ${fecha(casos[0].fecha, false, false, en)}.`,
+    )
   if (ca)
     return elegir(
       limites.descripcion,
