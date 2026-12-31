@@ -56,20 +56,24 @@ const formatos = (locale: string) => ({
 })
 const es = formatos('es-ES')
 const cat = formatos('ca-ES')
-export function nombreMes(mes: string, formatoMes: keyof typeof es = 'largo', ca = false) {
-  return (ca ? cat : es)[formatoMes].format(new Date(mes + '-01T12:00:00Z'))
+const enFormato = formatos('en-ES')
+export function nombreMes(mes: string, formatoMes: keyof typeof es = 'largo', ca = false, en: boolean = false) {
+  return en ? enFormato[formatoMes].format(new Date(mes + '-01T12:00:00Z')) : (ca ? cat : es)[formatoMes].format(new Date(mes + '-01T12:00:00Z'))
 }
 
 /** «de enero a noviembre de 2026». En enero no hay tramo: el acumulado es el del propio mes. */
-export const tramoAnual = (mes: string, ca = false) =>
+export const tramoAnual = (mes: string, ca = false, en = false) =>
   mes.endsWith('-01')
     ? undefined
-    : ca
-      ? `de gener a ${nombreMes(mes, 'mes', true)} del ${mes.slice(0, 4)}`
-      : `de enero a ${nombreMes(mes, 'mes')} de ${mes.slice(0, 4)}`
+    : en
+      ? `from January to ${nombreMes(mes, 'mes', false, true)} of ${mes.slice(0, 4)}`
+      : ca
+        ? `de gener a ${nombreMes(mes, 'mes', true)} del ${mes.slice(0, 4)}`
+        : `de enero a ${nombreMes(mes, 'mes')} de ${mes.slice(0, 4)}`
 
 /** Para las referencias «de novembre», «d’agost» o «d’octubre del 2026». */
-export const deMes = (mes: string) => (/^[ao]/.test(mes) ? 'd’' : 'de ') + mes
+export const deMes = (mes: string, ca = false, en = false) =>
+  en ? (mes === 'January' ? 'in January' : 'in ' + mes) : ca ? (/^[ao]/.test(mes) ? 'd’' : 'de ') + mes : (/^[ao]/.test(mes) ? 'd’' : 'de ') + mes
 
 /** Condiciones generales de reutilización de la información del sector público estatal, las que aplica la AEPD. */
 export const condiciones = 'https://datos.gob.es/es/aviso-legal'
