@@ -28,7 +28,7 @@ const color = (valor: number) => {
 <div class="mapa-caja" aria-hidden="true">
   <svg class="mapa" viewBox="0 0 510 420">
     <path class="marco-canarias" d="M8 346h122v60" />
-    <text class="etiqueta-mapa" x="12" y="339">{t('Canarias', 'Canàries')}</text>
+    <text class="etiqueta-mapa" x="12" y="339">{t('Canarias', 'Canàries', 'Canary Islands')}</text>
     {regiones.map(({ nombre, d, x, y }) => {
       const valor = datos[nombre] ?? 0
       return (

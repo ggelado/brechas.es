@@ -27,7 +27,7 @@ const fuera = elegir(descartar(original, letras))
 const corte = sinConfirmar ? texto.search(/[.:](\s|$)/) : -1
 const aviso = sinConfirmar
   ? (corte < 0 ? texto : texto.slice(0, corte))
-  : !dentro.length && estaSinDetallar(original) && t('Sin detallar','Sense detalls')
+  : !dentro.length && estaSinDetallar(original) && t('Sin detallar', 'Sense detalls', 'Not detailed')
 const resto = sinConfirmar && corte < 0 ? '' : texto.slice(corte + 1).trim()
 const cuerpo = resto.charAt(0).toUpperCase() + resto.slice(1)
 ---
@@ -48,6 +48,7 @@ const cuerpo = resto.charAt(0).toUpperCase() + resto.slice(1)
   <p class="leyenda-datos">{t(
     'En rojo, los más peligrosos en malas manos.',
     'En vermell, les dades més perilloses en males mans.',
+    'In red, the most dangerous in the wrong hands.',
   )}</p>
 )}
 {aviso && (
@@ -61,7 +62,7 @@ const cuerpo = resto.charAt(0).toUpperCase() + resto.slice(1)
 )}
 {fuera.length > 0 && (
   <div class="descartados">
-    <p id="descartados">{t('Quedan fuera, según lo publicado', 'En queden fora, segons el que s’ha publicat')}</p>
+    <p id="descartados">{t('Quedan fuera, según lo publicado', 'En queden fora, segons el que s’ha publicat', 'Left out, according to what was published')}</p>
     <ul aria-labelledby="descartados">
       {fuera.map(({ nombre, icono }) => (
         <li>

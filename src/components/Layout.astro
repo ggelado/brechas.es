@@ -87,12 +87,12 @@ const organization = article?.company ?? company
 const guia = path.startsWith('/guias/') && path !== '/guias/'
 const esArticulo = !!article || guia
 const parent = guia
-  ? { name: t('Guías', 'Guies'), item: absolute('/guias/') }
+  ? { name: t('Guías', 'Guies', 'Guides'), item: absolute('/guias/') }
   : article || company || path.startsWith('/empresas/') || path.startsWith('/instituciones/')
       ? institucion || path.startsWith('/instituciones/')
-        ? { name: t('Instituciones', 'Institucions'), item: absolute('/instituciones/') }
-        : { name: t('Empresas', 'Empreses'), item: absolute('/empresas/') }
-      : { name: t('Brechas', 'Bretxes'), item: absolute('/brechas/') }
+        ? { name: t('Instituciones', 'Institucions', 'Institutions'), item: absolute('/instituciones/') }
+        : { name: t('Empresas', 'Empreses', 'Companies'), item: absolute('/empresas/') }
+      : { name: t('Brechas', 'Bretxes', 'Breaches'), item: absolute('/brechas/') }
 const nested =
   guia ||
   article ||
@@ -104,7 +104,7 @@ const site = {
   '@type': 'WebSite',
   '@id': absolute('/#website'),
   name: 'brechas.es',
-  alternateName: t('Registro de brechas de seguridad en España', 'Registre de bretxes de seguretat a Espanya'),
+  alternateName: t('Registro de brechas de seguridad en España', 'Registre de bretxes de seguretat a Espanya', 'Security breach register in Spain'),
   url: absolute('/'),
   inLanguage: lang + '-ES',
   publisher: { '@id': publisher['@id'] },
@@ -133,7 +133,7 @@ const page = {
     '@id': canonical + '#article',
     headline: article?.headline ?? title,
     author: { '@id': publisher['@id'] },
-    articleSection: guia ? t('Guías', 'Guies') : t('Brechas de seguridad', 'Bretxes de seguretat'),
+    articleSection: guia ? t('Guías', 'Guies', 'Guides') : t('Brechas de seguridad', 'Bretxes de seguretat', 'Security breaches'),
     isAccessibleForFree: true,
     ...(sources?.length && { citation: sources }),
     mainEntityOfPage: canonical,
@@ -165,7 +165,7 @@ const page = {
         name: 'Agencia Española de Protección de Datos',
         url: 'https://www.aepd.es/',
       },
-      spatialCoverage: t('España', 'Espanya'),
+      spatialCoverage: t('España', 'Espanya', 'Spain'),
       temporalCoverage: dataset.periodo,
       isBasedOn: dataset.fuentes,
       distribution: dataset.archivos.map(([encodingFormat, url]) => ({
@@ -213,42 +213,42 @@ const schema = noindex
 // Todas las secciones salen en el pie. Las que llevan icono, también en el menú lateral.
 const secciones: [string, [string, string, SvgIconName?][]][] = [
   [
-    t('Registro', 'Registre'),
+    t('Registro', 'Registre', 'Registry'),
     [
-      [t('Brechas', 'Bretxes'), '/brechas/', 'candado'],
-      [t('Empresas', 'Empreses'), '/empresas/', 'edificio'],
-      [t('Instituciones', 'Institucions'), '/instituciones/', 'institucion'],
-      [t('Proveedores', 'Proveïdors'), '/proveedores/'],
-      [t('Sanciones', 'Sancions'), '/sanciones/'],
-      [t('Plazos', 'Terminis'), '/plazos/'],
-      [t('Estadísticas', 'Estadístiques'), '/estadisticas/', 'cifras'],
-      [t('Informe de 2026', 'Informe del 2026'), '/2026/', 'calendar'],
-      [t('Fallos de seguridad', 'Errors de seguretat'), '/cve/', 'fallo'],
+      [t('Brechas', 'Bretxes', 'Breaches'), '/brechas/', 'candado'],
+      [t('Empresas', 'Empreses', 'Companies'), '/empresas/', 'edificio'],
+      [t('Instituciones', 'Institucions', 'Institutions'), '/instituciones/', 'institucion'],
+      [t('Proveedores', 'Proveïdors', 'Providers'), '/proveedores/'],
+      [t('Sanciones', 'Sancions', 'Sanctions'), '/sanciones/'],
+      [t('Plazos', 'Terminis', 'Deadlines'), '/plazos/'],
+      [t('Estadísticas', 'Estadístiques', 'Statistics'), '/estadisticas/', 'cifras'],
+      [t('Informe de 2026', 'Informe del 2026', '2026 Report'), '/2026/', 'calendar'],
+      [t('Fallos de seguridad', 'Errors de seguretat', 'Security failures'), '/cve/', 'fallo'],
     ],
   ],
   [
-    t('Para ti', 'Per a tu'),
+    t('Para ti', 'Per a tu', 'For you'),
     [
-      [t('Guías', 'Guies'), '/guias/', 'salvavidas'],
-      [t('Mis empresas', 'Les meves empreses'), '/mis-empresas/', 'marcador'],
-      [t('Conectar tu IA', 'Connecta la teva IA'), '/conectar/', 'asistente'],
+      [t('Guías', 'Guies', 'Guides'), '/guias/', 'salvavidas'],
+      [t('Mis empresas', 'Les meves empreses', 'My companies'), '/mis-empresas/', 'marcador'],
+      [t('Conectar tu IA', 'Connecta la teva IA', 'Connect your AI'), '/conectar/', 'asistente'],
       ['Canal de Telegram', telegram, 'telegram'],
       ['Canal RSS', '/rss.xml', 'rss'],
     ],
   ],
   [
-    t('Proyecto', 'Projecte'),
+    t('Proyecto', 'Projecte', 'Project'),
     [
-      [t('Manifiesto', 'Manifest'), '/manifiesto/', 'megafono'],
-      [t('Criterios y privacidad', 'Criteris i privacitat'), '/criterios/', 'escudo'],
-      [t('Aviso legal', 'Avís legal'), '/aviso-legal/'],
+      [t('Manifiesto', 'Manifest', 'Manifesto'), '/manifiesto/', 'megafono'],
+      [t('Criterios y privacidad', 'Criteris i privacitat', 'Criteria and privacy'), '/criterios/', 'escudo'],
+      [t('Aviso legal', 'Avís legal', 'Legal notice'), '/aviso-legal/'],
     ],
   ],
   [
-    t('Colabora', 'Col·labora'),
+    t('Colabora', 'Col·labora', 'Collaborate'),
     [
-      [t('Avisar de una brecha', 'Avisa d’una bretxa'), '/avisar/', 'sobre'],
-      [t('Código fuente', 'Codi font'), 'https://github.com/midudev/brechas.es', 'codigo'],
+      [t('Avisar de una brecha', 'Avisa d’una bretxa', 'Report a breach'), '/avisar/', 'sobre'],
+      [t('Código fuente', 'Codi font', 'Source code'), 'https://github.com/midudev/brechas.es', 'codigo'],
     ],
   ],
 ]
@@ -284,7 +284,7 @@ const actual = (href: string) =>
         <link rel="canonical" href={canonical} />
         {Object.entries(alternates).map(([hreflang, href]) => <link rel="alternate" {hreflang} {href} />)}
         <meta name="robots" content="max-image-preview:large" />
-        <link rel="alternate" type="application/rss+xml" title={t('Últimas brechas · brechas.es', 'Últimes bretxes · brechas.es')} href={absolute('/rss.xml')} />
+        <link rel="alternate" type="application/rss+xml" title={t('Últimas brechas · brechas.es', 'Últimes bretxes · brechas.es', 'Latest breaches · brechas.es')} href={absolute('/rss.xml')} />
         {dataset?.archivos.map(([type, url]) => (
           <link rel="alternate" type={type} href={origin + url} />
         ))}
@@ -292,7 +292,7 @@ const actual = (href: string) =>
         <meta property="og:url" content={canonical} />
         <meta property="og:site_name" content={site.name} />
         <meta property="og:locale" content={lang + '_ES'} />
-        <meta property="og:locale:alternate" content={t('ca_ES', 'es_ES')} />
+        <meta property="og:locale:alternate" content={t('ca_ES', 'es_ES', 'en_US')} />
         <meta property="og:type" content={esArticulo ? 'article' : 'website'} />
         <meta property="og:title" content={title} />
         <meta property="og:description" content={description} />
@@ -328,7 +328,7 @@ const actual = (href: string) =>
       </svg>
     )}
     <a class="skip" href="#contenido">
-      {t('Saltar al contenido', 'Ves al contingut')}
+      {t('Saltar al contenido', 'Ves al contingut', 'Skip to content')}
     </a>
     <header class:list={['frame', anuario ? 'cabecera-anual' : 'lateral']}>
       <a href={enlace('/')} class="brand">
@@ -345,7 +345,7 @@ const actual = (href: string) =>
         {t('Català', 'Castellano', 'English')}
       </a>
       <slot name="acciones" />
-      <button class="abrir-menu" hidden={anuario} type="button" popovertarget="menu" aria-label={t('Abrir el menú', 'Obre el menú')}>
+      <button class="abrir-menu" hidden={anuario} type="button" popovertarget="menu" aria-label={t('Abrir el menú', 'Obre el menú', 'Open the menu')}>
         <Icon name="menu" size={22} />
       </button>
       {/* En escritorio está siempre a la vista. En pantallas menores es un popover, sin JavaScript. */}
@@ -355,7 +355,7 @@ const actual = (href: string) =>
           type="button"
           popovertarget="menu"
           popovertargetaction="hide"
-          aria-label={t('Cerrar el menú', 'Tanca el menú')}
+          aria-label={t('Cerrar el menú', 'Tanca el menú', 'Close the menu')}
         >
           <Icon name="cerrar" size={22} />
         </button>
@@ -380,17 +380,18 @@ const actual = (href: string) =>
         </nav>
         {/* Lo muestra src/pwa.ts cuando el navegador permite instalar la web. */}
         <button id="instalar" type="button" hidden>
-          <Icon name="instalar" size={20} /> {t('Instalar la app', 'Instal·la l’aplicació')}
+          <Icon name="instalar" size={20} /> {t('Instalar la app', 'Instal·la l’aplicació', 'Install the app')}
         </button>
         <p id="instalar-ayuda" role="status" hidden>
-          {ca ? <>Toca <strong>Comparteix</strong> al navegador i tria <strong>Afegeix a la pantalla d’inici</strong>.</> :
+          {en ? <>Tap <strong>Share</strong> in your browser and choose <strong>Add to home screen</strong>.</> :
+            ca ? <>Toca <strong>Comparteix</strong> al navegador i tria <strong>Afegeix a la pantalla d’inici</strong>.</> :
             <>Pulsa <strong>Compartir</strong> en tu navegador y elige <strong>Añadir a pantalla de inicio</strong>.</>}
         </p>
-        <button id="tema" type="button" role="switch" aria-checked="false" aria-label={t('Modo oscuro', 'Mode fosc')}>
+        <button id="tema" type="button" role="switch" aria-checked="false" aria-label={t('Modo oscuro', 'Mode fosc', 'Dark mode')}>
           <Icon name="sol" size={16} />
           <Icon name="luna" size={16} />
         </button>
-        {revision && <p class="al-dia">{t('Actualizado el ', 'Actualitzat ' + articleData(revision))}{fecha(revision, true, ca)}</p>}
+        {revision && <p class="al-dia">{t('Actualizado el ', 'Actualitzat ', 'Updated on ') + articleData(revision)}{fecha(revision, true, ca, en)}</p>}
       </div>
     </header>
     <main class="frame" id="contenido">
@@ -430,7 +431,7 @@ const actual = (href: string) =>
           </a>
           <p>{lema}</p>
         </div>
-        <nav aria-label={t('Pie de página', 'Peu de pàgina')}>
+        <nav aria-label={t('Pie de página', 'Peu de pàgina', 'Footer')}>
           {secciones.map(([titulo, enlaces]) => (
             <div>
               <h2>{titulo}</h2>
@@ -453,7 +454,7 @@ const actual = (href: string) =>
           ))}
         </nav>
         <div class="hermanos">
-          <h2 id="hermanos">{t('En otros países', 'En altres països')}</h2>
+          <h2 id="hermanos">{t('En otros países', 'En altres països', 'In other countries')}</h2>
           <ul aria-labelledby="hermanos">
             {hermanos.map(([pais, nombre, url]) => (
               <li>

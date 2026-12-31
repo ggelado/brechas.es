@@ -4,10 +4,10 @@ import Externo from './Externo.astro'
 import { deMes, nombreMes, millones, numero, porcentaje, tramoAnual } from '../data/aepd-formato'
 import { idioma } from '../data/idioma'
 
-const { ca, t } = idioma(Astro.url)
-const mes = nombreMes(portadaAepd.mes, 'largo', ca)
-const tramo = tramoAnual(portadaAepd.mes, ca)
-const anteriorMesSolo = nombreMes(portadaAepd.anterior, 'mes', ca)
+const { ca, en, t } = idioma(Astro.url)
+const mes = nombreMes(portadaAepd.mes, 'largo', ca, en)
+const tramo = tramoAnual(portadaAepd.mes, ca, en)
+const anteriorMesSolo = nombreMes(portadaAepd.anterior, 'mes', ca, en)
 const {
   previo,
   recibidas,
@@ -25,13 +25,13 @@ const {
   <div>
     <dt>
       <Externo href={url}>
-        {t(`notificaciones en ${mes}`, `notificacions durant el mes ${deMes(mes)}`)}<span class="sr">, informe en PDF</span>
+        {t(`notificaciones en ${mes}`, `notificacions durant el mes ${deMes(mes, ca, en)}`, `notifications in ${mes}`)}<span class="sr">, informe en PDF</span>
       </Externo>
       <small>
         <b>
-          {porcentaje(Math.abs(variacion), 1)} {variacion < 0 ? t('menos', 'menys') : t('más', 'més')}
+          {porcentaje(Math.abs(variacion), 1)} {variacion < 0 ? t('menos', 'menys', 'less') : t('más', 'més', 'more')}
         </b>{' '}
-        {t(`que en ${anteriorMesSolo}`, `que el mes ${deMes(anteriorMesSolo)}`)}
+        {t(`que en ${anteriorMesSolo}`, `que el mes ${deMes(anteriorMesSolo, ca, en)}`, `in ${anteriorMesSolo}`)}
       </small>
     </dt>
     <dd>{numero(recibidas)}</dd>
@@ -40,30 +40,30 @@ const {
     <dt>
       {tramo ? (
         <>
-          {t('notificaciones', 'notificacions')} {tramo}
+          {t('notificaciones', 'notificacions', 'notifications')} {tramo}
           <small>
-            <b>{numero(totalPrevio)}</b> {t('en todo', 'durant tot el')} {previo}
+            <b>{numero(totalPrevio)}</b> {t('en todo', 'durant tot el', 'in all of')} {previo}
           </small>
         </>
       ) : (
-        t(`notificaciones en todo ${previo}`, `notificacions durant tot el ${previo}`)
+        t(`notificaciones en todo ${previo}`, `notificacions durant tot el ${previo}`, `notifications in all of ${previo}`)
       )}
     </dt>
     <dd>{numero(tramo ? totalActual : totalPrevio)}</dd>
   </div>
   <div>
     <dt>
-      {t('tienen un origen malintencionado', 'tenen un origen malintencionat')}
+      {t('tienen un origen malintencionado', 'tenen un origen malintencionat', 'have a malicious origin')}
       <small>
-        <b>{numero(malintencionado)}</b> de {numero(formulario)} {t('notificaciones', 'notificacions')}
+        <b>{numero(malintencionado)}</b> de {numero(formulario)} {t('notificaciones', 'notificacions', 'notifications')}
       </small>
     </dt>
     <dd>{porcentaje(malintencionado, formulario)}</dd>
   </div>
   <div>
     <dt>
-      {t('millones de personas informadas de una brecha', 'milions de persones informades d’una bretxa')}
-      <small>{t(`cifra aproximada de ${mes}`, `xifra aproximada del mes ${deMes(mes)}`)}</small>
+      {t('millones de personas informadas de una brecha', 'milions de persones informades d’una bretxa', 'millions of people informed of a breach')}
+      <small>{t(`cifra aproximada de ${mes}`, `xifra aproximada del mes ${deMes(mes, ca, en)}`, `approximate figure of ${mes}`)}</small>
     </dt>
     <dd>{millones(personasUltimo)}</dd>
   </div>

@@ -18,7 +18,7 @@ const veces = vecesAnterior(portadaAepd.totalActual, portadaAepd.totalPrevio)
 ---
 
 <section class="cifras contexto" aria-labelledby="contexto">
-  <h2 id="contexto">{t('El contexto, en cifras', 'El context en xifres')}</h2>
+  <h2 id="contexto">{t('El contexto, en cifras', 'El context en xifres', 'The context, in figures')}</h2>
   <p class="entradilla">
     {veces && tramo ? (
       <>
@@ -46,7 +46,7 @@ const veces = vecesAnterior(portadaAepd.totalActual, portadaAepd.totalPrevio)
   <figure class="grafica">
     <h3>{t('Notificaciones de brechas al mes', 'Notificacions de bretxes al mes', 'Breach notifications per month')}</h3>
     <p class="aclaracion">
-      {t('Bajo cada año, su total.', 'Sota cada any, el total.')} {year} {t(`llega hasta ${mesSolo}`, `inclou dades fins al mes ${deMes(mesSolo, ca)}`, `includes data until ${mesSolo}`)}.
+      {t('Bajo cada año, su total.', 'Sota cada any, el total.', 'Under each year, its total.')} {year} {t(`llega hasta ${mesSolo}`, `inclou dades fins al mes ${deMes(mesSolo, ca, en)}`, `includes data until ${mesSolo}`)}.
     </p>
     <Columnas
       serie={notificaciones}
@@ -81,7 +81,7 @@ const veces = vecesAnterior(portadaAepd.totalActual, portadaAepd.totalPrevio)
       </p>
     </figure>
     <figure class="grafica">
-      <h3>{t('Gravedad para las personas', 'Gravetat per a les persones')}</h3>
+      <h3>{t('Gravedad para las personas', 'Gravetat per a les persones', 'Severity for people')}</h3>
       <p class="aclaracion">{t('Según la organización que notifica.', 'Segons l’organització que ho notifica.', 'According to the notifying organization.')}</p>
       <Barras
         datos={severidad}

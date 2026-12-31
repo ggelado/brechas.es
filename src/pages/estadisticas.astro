@@ -87,9 +87,9 @@ const description = t(
     <Claves />
 
     <section aria-labelledby="evolucion">
-      <h2 id="evolucion">{t('Evolución mensual', 'Evolució mensual')}</h2>
+      <h2 id="evolucion">{t('Evolución mensual', 'Evolució mensual', 'Monthly evolution')}</h2>
       <figure class="grafica">
-        <h3>{t('Notificaciones recibidas', 'Notificacions rebudes')}</h3>
+        <h3>{t('Notificaciones recibidas', 'Notificacions rebudes', 'Notifications received')}</h3>
         <p class="aclaracion">
           {t('Bajo cada año, su total.', 'Sota cada any, el total.')} {year} {t(`llega hasta ${mesSolo}`, `inclou dades fins al mes ${deMes(mesSolo, ca, en)}`, `includes data until month ${mesSolo}`)}.
         </p>
@@ -101,7 +101,7 @@ const description = t(
         />
       </figure>
       <figure class="grafica">
-        <h3>{t('Personas informadas de una brecha', 'Persones informades d’una bretxa')}</h3>
+        <h3>{t('Personas informadas de una brecha', 'Persones informades d’una bretxa', 'People informed of a breach')}</h3>
         <p class="aclaracion">
           {t(
             'Millones de personas avisadas o que iban a serlo, según la cifra aproximada de cada informe.',
@@ -136,7 +136,7 @@ const description = t(
                   <td>
                     <Externo href={informe.url}>
                       {nombreMes(informe.mes, 'corto', ca, en)}
-                      <span class="sr">{t(', informe en PDF', ', informe en PDF')}</span>
+                      <span class="sr">{t(', informe en PDF', ', informe en PDF', ', PDF report')}</span>
                     </Externo>
                   </td>
                 </tr>
@@ -229,7 +229,7 @@ const description = t(
         </figure>
         <figure class="grafica">
           <h3>{t('Quién notifica', 'Qui ho notifica', 'Who reports')}</h3>
-          <p class="aclaracion">{t('Tipo de organización.', 'Tipus d’organització.')}</p>
+          <p class="aclaracion">{t('Tipo de organización.', 'Tipus d’organització.', 'Type of organization.')}</p>
           <Barras datos={ordenar(ultimo.organizacion)} total={formulario} />
         </figure>
       </div>

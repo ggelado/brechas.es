@@ -7,13 +7,13 @@ const { t } = idioma(Astro.url)
 ---
 
 <section class="medios" aria-labelledby="medios">
-  <h2 id="medios">{t('brechas.es en los medios', 'brechas.es als mitjans')}</h2>
+  <h2 id="medios">{t('brechas.es en los medios', 'brechas.es als mitjans', 'brechas.es in the media')}</h2>
   <ul>
     {medios.map(({ id, nombre, titular, titularCa, url, ancho, alto }) => (
       <li>
-        <a href={url} title={t(titular, titularCa)} target="_blank" rel="nofollow noopener">
+        <a href={url} title={t(titular, titularCa, titular)} target="_blank" rel="nofollow noopener">
           <img src={`/medios/${id}.svg`} width={ancho} height={alto} alt={nombre} loading="lazy" decoding="async" />
-          <span class="sr">{t(' (se abre en una pestaña nueva)', ' (s’obre en una pestanya nova)')}</span>
+          <span class="sr">{t(' (se abre en una pestaña nueva)', ' (s’obre en una pestanya nova)', ' (opens in a new tab)')}</span>
         </a>
       </li>
     ))}

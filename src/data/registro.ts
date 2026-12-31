@@ -138,5 +138,5 @@ export function articleData(iso: string, prep: 'de' | 'a' | '' = '') {
   if (['01', '11'].includes(iso.slice(8, 10))) return (prep ? prep + ' ' : '') + 'l’'
   return prep === 'de' ? 'del ' : prep === 'a' ? 'al ' : 'el '
 }
-export const avisoDel = (iso: string, ca: boolean) =>
-  ca ? 'Avís ' + articleData(iso, 'de') : 'Aviso del '
+export const avisoDel = (iso: string, ca: boolean, en: boolean = false) =>
+  en ? 'Notice of ' : ca ? 'Avís ' + articleData(iso, 'de') : 'Aviso del '

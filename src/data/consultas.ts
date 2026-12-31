@@ -32,12 +32,12 @@ export async function recientesPorRevision(cantidad: number): Promise<Entrada[]>
 
 const gruposPorIndice = new WeakMap<Indice, Map<Vista, string>>()
 
-export function facetas(idx: Indice, vista: Vista, ca = false) {
+export function facetas(idx: Indice, vista: Vista, ca = false, en = false) {
   let vistas = gruposPorIndice.get(idx)
   if (!vistas) gruposPorIndice.set(idx, (vistas = new Map()))
   let grupos = vistas.get(vista)
   if (!grupos) {
-    grupos = gruposExplorar(vista, idx.sectores(), (filtros) => filtrarEn(idx, filtros), ca)
+    grupos = gruposExplorar(vista, idx.sectores(), (filtros) => filtrarEn(idx, filtros), ca, en)
     vistas.set(vista, grupos)
   }
   return grupos

@@ -30,10 +30,11 @@ const paginas = [
 ---
 
 <section class="tus-datos" aria-labelledby="tus-datos">
-  <h2 id="tus-datos">{t('¿Se han filtrado tus datos?', 'S’han filtrat les teves dades?')}</h2>
+  <h2 id="tus-datos">{t('¿Se han filtrado tus datos?', 'S’han filtrat les teves dades?', 'Have your data been leaked?')}</h2>
   <p>{t(
     'Elige qué ha salido y te decimos qué hacer primero.',
     'Tria què s’ha filtrat i et diem què has de fer primer.',
+    'Choose what has been leaked and we tell you what to do first.',
   )}</p>
   <ul class="guias-portada">
     {datos.map((d) => (

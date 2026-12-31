@@ -1,13 +1,14 @@
 ---
 import { idioma } from '../data/idioma'
-const { t, enlace } = idioma(Astro.url)
+const { ca, en, t, enlace } = idioma(Astro.url)
 ---
 
 <p class="note">
   {t(
     'Estos son los casos que tenemos documentados. No podemos garantizar que sean todos los que existen. La fecha corresponde al aviso o a la publicación citada.',
     'Aquests són els casos que hem documentat. No podem garantir que hi siguin tots. La data correspon a l’avís o a la publicació citada.',
+    'These are the cases we have documented. We cannot guarantee they are all that exist. The date corresponds to the notice or the cited publication.',
   )}{' '}
-  <a href={enlace('/criterios/')}>{t('Cómo verificamos los casos', 'Com verifiquem els casos')}</a> ·{' '}
-  <a href={enlace('/criterios/#etiquetas')}>{t('Qué significan los iconos', 'Què signifiquen les icones')}</a>
+  <a href={enlace('/criterios/')}>{t('Cómo verificamos los casos', 'Com verifiquem els casos', 'How we verify the cases')}</a> ·{' '}
+  <a href={enlace('/criterios/#etiquetas')}>{t('Qué significan los iconos', 'Què signifiquen les icones', 'What the icons mean')}</a>
 </p>

@@ -5,7 +5,7 @@ import { facetas } from '../data/consultas'
 import type { Vista } from '../data/filtros'
 import { idioma } from '../data/idioma'
 
-const { ca, t } = idioma(Astro.url)
+const { ca, en, t } = idioma(Astro.url)
 /** Enlaces a las listas de cada año, riesgo, sector y dato: los filtros son un formulario y Google no los sigue. */
 interface Props {
   indice: Indice
@@ -17,7 +17,7 @@ const { indice, vista, resumen } = Astro.props
 ---
 
 <section class="explorar" aria-labelledby="explorar">
-  <h2 id="explorar">{t('Explora el registro', 'Explora el registre')}</h2>
+  <h2 id="explorar">{t('Explora el registro', 'Explora el registre', 'Explore the registry')}</h2>
   {resumen !== undefined && <p id="resumen-lista">{resumen}</p>}
-  <dl id="facetas" set:html={facetas(indice, vista, ca)} />
+  <dl id="facetas" set:html={facetas(indice, vista, ca, en)} />
 </section>

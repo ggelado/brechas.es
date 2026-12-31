@@ -186,7 +186,7 @@ const ultimoDia = b.cronologia.at(-1)?.dia
     </p>
     <Pregunta {nombre} privacidad={b.privacidad} aviso={b.revisar ? undefined : b.aviso} />
     {b.certificaciones.map((c) => <Certificado certificado={c} />)}
-    <h2>{t('Fuentes', 'Fonts')}</h2>
+    <h2>{t('Fuentes', 'Fonts', 'Sources')}</h2>
     <ul class="sources">
       {b.fuentes.map(([label, href]) => (
         <li>{href ? <Externo href={href}>{label}</Externo> : label}</li>
@@ -202,11 +202,11 @@ const ultimoDia = b.cronologia.at(-1)?.dia
         <MismoSector brechas={delSector} />
       </>
     )}
-    <p class="note">{t('Última revisión de la ficha:', 'Darrera revisió de la fitxa:', 'Last file revision:')} <time datetime={b.revision}>{fecha(b.revision, false, ca)}</time>.</p>
+    <p class="note">{t('Última revisión de la ficha:', 'Darrera revisió de la fitxa:', 'Last file revision:')} <time datetime={b.revision}>{fecha(b.revision, false, ca, en)}</time>.</p>
     <p class="note">
       {t('Ver', 'Consulta', 'See')} <a href={ruta('brechas', { anio: b.fecha.slice(0, 4) }, ca, en)}>{t('brechas de', 'bretxes del', 'breaches in')} {b.fecha.slice(0, 4)}</a>,{' '}
       <a href={ruta('brechas', { riesgo: b.riesgo }, ca, en)}>{t('brechas de riesgo', 'bretxes de risc', 'breaches at risk')} {nivel(b.riesgo, ca, en).toLowerCase()}</a> o{' '}
-      <a href={ruta('brechas', { sector: claveSector(b.sector) }, ca, en)}>{t('brechas del sector', 'bretxes del sector', 'breaches in the sector')} {sectorLocal(b.sector, ca)}</a>.
+      <a href={ruta('brechas', { sector: claveSector(b.sector) }, ca, en)}>{t('brechas del sector', 'bretxes del sector', 'breaches in the sector')} {sectorLocal(b.sector, ca, en)}</a>.
     </p>
   </article>
   <AyudaRiesgo />

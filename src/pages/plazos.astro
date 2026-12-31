@@ -101,7 +101,7 @@ const medianas = [mediana(incidente.map((c) => c.n)), mediana(deteccion.map((c) 
         <dt>
           {t('días de mediana desde que se detectó', 'dies de mediana des que es va detectar', 'median days from detection')}
           <small>
-            {t('la mitad tardó eso o más, en', 'la meitat va trigar això o més, en')} <b>{deteccion.length}</b> casos
+            {t('la mitad tardó eso o más, en', 'la meitat va trigar això o més, en', 'half took that or more, in')} <b>{deteccion.length}</b> casos
           </small>
         </dt>
         <dd>{decimal(medianas[1])}</dd>
@@ -120,7 +120,7 @@ const medianas = [mediana(incidente.map((c) => c.n)), mediana(deteccion.map((c) 
       {bloques.map(({ titulo, lista }) => (
         <figure class="grafica">
           <h3>{titulo}</h3>
-          <p class="aclaracion">{t('Número de brechas en cada tramo.', 'Nombre de bretxes a cada tram.')}</p>
+          <p class="aclaracion">{t('Número de brechas en cada tramo.', 'Nombre de bretxes a cada tram.', 'Number of breaches in each range.')}</p>
           <Barras datos={repartir(lista)} total={lista.length} />
         </figure>
       ))}
