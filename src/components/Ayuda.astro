@@ -4,23 +4,27 @@ import Icon from './Icon.astro'
 import { datos, datosConGuia, nombreDato } from '../data/guias'
 import { idioma } from '../data/idioma'
 
-const { ca, t, enlace } = idioma(Astro.url)
+const { ca, en, t, enlace } = idioma(Astro.url)
 const paginas = [
-  ['/mis-empresas/', t('Mis empresas', 'Les meves empreses'), t(
+  ['/mis-empresas/', t('Mis empresas', 'Les meves empreses', 'My companies'), t(
     'Marca de cuáles eres cliente y mira qué datos tuyos se pueden cruzar.',
     'Marca de quines ets client i mira quines dades teves es poden creuar.',
+    'Mark the companies you are a customer of and see what data of yours can be crossed.',
   )],
-  ['/plazos/', t('Cuánto tardan en avisar', 'Quant triguen a avisar'), t(
+  ['/plazos/', t('Cuánto tardan en avisar', 'Quant triguen a avisar', 'How long they take to notify'), t(
     'Los días que pasan entre el incidente y el aviso.',
     'Els dies que passen entre l’incident i l’avís.',
+    'The days that pass between the incident and the notice.',
   )],
-  ['/sanciones/', t('Multas y sanciones', 'Multes i sancions'), t(
+  ['/sanciones/', t('Multas y sanciones', 'Multes i sancions', 'Fines and sanctions'), t(
     'Importe, qué pasó y enlace a cada resolución.',
     'Import, què va passar i enllaç a cada resolució.',
+    'Amount, what happened and link to each resolution.',
   )],
-  ['/proveedores/', t('Proveedores atacados', 'Proveïdors atacats'), t(
+  ['/proveedores/', t('Proveedores atacados', 'Proveïdors atacats', 'Attacked providers'), t(
     'Un solo ataque que expuso datos de varias empresas.',
     'Un sol atac que va exposar dades de diverses empreses.',
+    'A single attack that exposed data from several companies.',
   )],
 ]
 ---
@@ -34,7 +38,7 @@ const paginas = [
   <ul class="guias-portada">
     {datos.map((d) => (
       <li>
-        <a href={enlace(datosConGuia[d].ruta)}>{nombreDato(d, ca)}</a>
+        <a href={enlace(datosConGuia[d].ruta)}>{nombreDato(d, ca, false, en)}</a>
       </li>
     ))}
   </ul>
