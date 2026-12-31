@@ -85,12 +85,12 @@ function filtrarEn(
 }
 
 // Las respuestas completas y parciales comparten las mismas filas y recuentos.
-export async function listado(vista: Vista, filtros: Filtros, ca = false) {
+export async function listado(vista: Vista, filtros: Filtros, ca = false, en = false) {
   const indice = await leerIndice(ca)
   const brechas = filtrarEn(indice, filtros)
   const listaSectores = indice.sectores()
   const recuento = contar(brechas)
-  const textos = textosListado(vista, filtros, listaSectores, recuento, ca)
+  const textos = textosListado(vista, filtros, listaSectores, recuento, ca, en)
   let enlaces: string[] = []
   let resultados: string
   if (!recuento[vista]) {
@@ -100,19 +100,19 @@ export async function listado(vista: Vista, filtros: Filtros, ca = false) {
       (filtros.anio || filtros.riesgo || filtros.sector || filtros.dato || filtros.reiteradas)
         ? filtrarEn(indice, { q: filtros.q }).length
         : brechas.length
-    resultados = sinResultados(vista, filtros, todas, sinFiltros, recuento, ca)
+    resultados = sinResultados(vista, filtros, todas, sinFiltros, recuento, ca, en)
   } else if (vista === 'brechas') {
-    const filas = ordenar(columnasBrechas, brechas, filtros.orden, ca)
+    const filas = ordenar(columnasBrechas, brechas, filtros.orden, ca, en)
     enlaces = filas.map((b) => `/brecha/${b.slug}/`)
-    resultados = filasBrechas(filas, filtros, 6, ca)
+    resultados = filasBrechas(filas, filtros, 6, ca, en)
   } else {
     const ids = new Set(brechas.map((b) => b.empresa))
     const encontradas = indice
       .empresasOrdenadas()
       .filter((e) => ids.has(e.id) && esInstitucion(e) === (vista === 'instituciones'))
-    const filas = ordenar(columnasEntidades, encontradas, filtros.orden, ca)
+    const filas = ordenar(columnasEntidades, encontradas, filtros.orden, ca, en)
     enlaces = filas.map((e) => `/empresa/${e.id}/`)
-    resultados = filasEmpresas(filas, vista, filtros, ca)
+    resultados = filasEmpresas(filas, vista, filtros, ca, en)
   }
   return {
     ...textos,

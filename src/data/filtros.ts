@@ -33,6 +33,7 @@ export function ruta(
   vista: Vista,
   { anio, riesgo, sector, dato, reiteradas, q, orden }: Filtros = {},
   ca = false,
+  en = false,
 ) {
   const partes = [
     vista,
@@ -45,7 +46,7 @@ export function ruta(
   const query = new URLSearchParams()
   if (q) query.set('q', q)
   if (orden) query.set('orden', orden)
-  return localizar('/' + partes.filter(Boolean).join('/') + '/', ca) + (query.size ? '?' + query : '')
+  return localizar('/' + partes.filter(Boolean).join('/') + '/', ca, en) + (query.size ? '?' + query : '')
 }
 
 /** Filtros de una URL. Devuelve null si el camino no existe. */
