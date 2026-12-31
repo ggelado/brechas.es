@@ -1,5 +1,5 @@
 ---
-import { brechas } from 'virtual:registro-estatico'
+import { registro } from 'virtual:registro-estatico'
 import Layout from '../../components/Layout.astro'
 import '../../styles/articulo.css'
 import '../../styles/ayuda.css'
@@ -10,6 +10,7 @@ import { datos, datosConGuia, nombreDato } from '../../data/guias'
 import { idioma } from '../../data/idioma'
 
 const { ca, en, t, enlace } = idioma(Astro.url)
+const { brechas } = registro(ca, en)
 export const prerender = true
 
 const casos = (dato: (typeof datos)[number]) => brechas.filter((b) => b.expuestos.includes(dato)).length

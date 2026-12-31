@@ -1,5 +1,5 @@
 ---
-import { brechas } from 'virtual:registro-estatico'
+import { registro } from 'virtual:registro-estatico'
 import Layout from '../../components/Layout.astro'
 import '../../styles/articulo.css'
 import '../../styles/ayuda.css'
@@ -15,6 +15,7 @@ import { articleData, fecha } from '../../data/registro'
 import { idioma } from '../../data/idioma'
 
 const { ca, en, t, enlace } = idioma(Astro.url)
+const { brechas } = registro(ca, en)
 export const prerender = true
 
 export function getStaticPaths({ routePattern }: { routePattern: string }) {

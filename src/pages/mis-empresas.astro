@@ -1,5 +1,5 @@
 ---
-import { brechas, empresas } from 'virtual:registro-estatico'
+import { registro } from 'virtual:registro-estatico'
 import Layout from '../components/Layout.astro'
 import '../styles/cifras.css'
 import '../styles/ayuda.css'
@@ -9,6 +9,7 @@ import Logo from '../components/Logo.astro'
 import { idioma } from '../data/idioma'
 
 const { ca, en, t, enlace } = idioma(Astro.url)
+const { brechas, empresas } = registro(ca, en)
 export const prerender = true
 
 const porEmpresa = Map.groupBy(brechas, (b) => b.empresa)
