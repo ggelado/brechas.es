@@ -204,18 +204,17 @@ export const tituloEmpresa = (entidad: string, ca = false, en = false) => {
 
 }
 
-const lista = /* @__PURE__ */ new Intl.ListFormat('es')
-const llista = /* @__PURE__ */ new Intl.ListFormat('ca')
+const listaEn = /* @__PURE__ */ new Intl.ListFormat('en')
 
 /** «2 de riesgo alto y 5 de riesgo medio». */
-export const porRiesgo = (casos: Pick<Resumen, 'riesgo'>[], ca = false) => {
+export const porRiesgo = (casos: Pick<Resumen, 'riesgo'>[], ca = false, en = false) => {
   const conteo = [0, 0, 0, 0]
   for (const c of casos) conteo[riesgos.indexOf(c.riesgo)]++
   const partes: string[] = []
   for (let i = 0; i < riesgos.length; i++)
     if (conteo[i])
-      partes.push(`${conteo[i]} de ${ca ? 'risc' : 'riesgo'} ${nivel(riesgos[i], ca).toLowerCase()}`)
-  return (ca ? llista : lista).format(partes)
+      partes.push(`${conteo[i]} de ${en ? 'risk' : ca ? 'risc' : 'riesgo'} ${nivel(riesgos[i], ca, en).toLowerCase()}`)
+  return (en ? listaEn : ca ? llista : lista).format(partes)
 }
 
 /** Resumen del historial de una empresa. Los casos van del más reciente al más antiguo. */
