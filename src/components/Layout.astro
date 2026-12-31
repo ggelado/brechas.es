@@ -106,7 +106,7 @@ const site = {
   name: 'brechas.es',
   alternateName: t('Registro de brechas de seguridad en España', 'Registre de bretxes de seguretat a Espanya', 'Security breach register in Spain'),
   url: absolute('/'),
-  inLanguage: lang + '-ES',
+  inLanguage: lang + (en ? '-GB' : '-ES'),
   publisher: { '@id': publisher['@id'] },
 }
 const page = {
@@ -114,7 +114,7 @@ const page = {
   name: title,
   description,
   url: canonical,
-  inLanguage: lang + '-ES',
+  inLanguage: lang + (en ? '-GB' : '-ES'),
   isPartOf: { '@id': site['@id'] },
   publisher: { '@id': publisher['@id'] },
   ...(modified && { dateModified: modified }),
@@ -291,7 +291,7 @@ const actual = (href: string) =>
         {esArticulo && modified && <meta property="article:modified_time" content={modified} />}
         <meta property="og:url" content={canonical} />
         <meta property="og:site_name" content={site.name} />
-        <meta property="og:locale" content={lang + '_ES'} />
+        <meta property="og:locale" content={lang + (en ? '_GB' : '_ES')} />
         <meta property="og:locale:alternate" content={t('ca_ES', 'es_ES', 'en_US')} />
         <meta property="og:type" content={esArticulo ? 'article' : 'website'} />
         <meta property="og:title" content={title} />
