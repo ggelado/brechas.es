@@ -206,6 +206,7 @@ document.addEventListener('submit', async (event) => {
           ? t(
               'Demasiados intentos. Espera un minuto y vuelve a intentarlo.',
               'Massa intents. Espera un minut i torna-ho a provar.',
+              'Too many attempts. Wait a minute and try again.',
             )
           : res.status === 403
             ? sinComprobar

@@ -131,7 +131,8 @@ const titulo = t('La huella de 2026', 'L’empremta del 2026', 'The 2026 footpri
           </p>
           <p class="bajada">
             {t('Contamos los casos por fecha de aviso. La cobertura del registro varía y un pico de avisos no implica más ataques.',
-               'Comptem els casos per data d’avís. La cobertura del registre varia i un pic d’avisos no implica més atacs.')}
+               'Comptem els casos per data d’avís. La cobertura del registre varia i un pic d’avisos no implica més atacs.',
+               'We count cases by notice date. Registry coverage varies and a spike in notices does not imply more attacks.')}
           </p>
           <button type="button" class="detalle-anual" data-dialogo="avisos-mes" hidden>
             {t('Ver los avisos del mes', 'Veure els avisos del mes', 'View this month’s notices')} <Icon name="arrow" />
@@ -185,8 +186,7 @@ const titulo = t('La huella de 2026', 'L’empremta del 2026', 'The 2026 footpri
         <div class="texto">
           <h2 id="tit-4">{t('El color del riesgo', 'El color del risc', 'The color of risk')}</h2>
           <p class="bajada">
-            {ca ? 'En ' + alto + ' dels ' + a.total + ' avisos, el risc estimat és alt o molt alt.'
-              : 'En ' + alto + ' de los ' + a.total + ' avisos, el riesgo estimado es alto o muy alto.'}
+            {en ? `In ${alto} of the ${a.total} notices, the estimated risk is high or very high.` : ca ? 'En ' + alto + ' dels ' + a.total + ' avisos, el risc estimat és alt o molt alt.' : 'En ' + alto + ' de los ' + a.total + ' avisos, el riesgo estimado es alto o muy alto.'}
           </p>
           <div class="clave-riesgos" role="group" aria-label={t('Resaltar un nivel de riesgo', 'Ressalta un nivell de risc', 'Highlight a risk level')}>
             {a.niveles.map(({riesgo, cantidad}, i) => (
@@ -233,9 +233,10 @@ const titulo = t('La huella de 2026', 'L’empremta del 2026', 'The 2026 footpri
           <h2 id="tit-6">{t('Un ataque,', 'Un atac,', 'One attack,')} {marcas.length}&nbsp;{t('marcas', 'marques', 'brands')}</h2>
           <p class="bajada">
             {t('Todas usaban Yotpo, un proveedor de reseñas y programas de fidelización para tiendas en línea.',
-              'Totes feien servir Yotpo, un proveïdor de ressenyes i programes de fidelització per a botigues en línia.')}
+              'Totes feien servir Yotpo, un proveïdor de ressenyes i programes de fidelització per a botigues en línia.',
+               'They all used Yotpo, a review and loyalty program provider for online stores.')}
           </p>
-          <p class="matiz solo-pantalla">{t('Elige una marca para leer su aviso.', 'Tria una marca per llegir-ne l’avís.', 'Choose a brand to read its notice.')}]</p>
+          <p class="matiz solo-pantalla">{t('Elige una marca para leer su aviso.', 'Tria una marca per llegir-ne l’avís.', 'Choose a brand to read its notice.')}</p>
           <a class="detalle-anual" href={enlace('/proveedores/#yotpo')}>{t('Ver el caso de Yotpo', 'Veure el cas de Yotpo', 'See the Yotpo case')} <Icon name="arrow" /></a>
         </div>
         <svg class="orbita" viewBox="0 0 600 600" role="group" aria-label={t('Fichas relacionadas con Yotpo', 'Fitxes relacionades amb Yotpo', 'Files related to Yotpo')}>

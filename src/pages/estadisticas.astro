@@ -106,6 +106,7 @@ const description = t(
           {t(
             'Millones de personas avisadas o que iban a serlo, según la cifra aproximada de cada informe.',
             'Milions de persones avisades o que havien de rebre un avís, segons la xifra aproximada de cada informe.',
+            'Millions of people notified or about to be, according to the approximate figure of each report.',
           )}
         </p>
         <Columnas
@@ -121,7 +122,7 @@ const description = t(
           <table>
             <thead>
               <tr>
-                <th scope="col">Mes</th>
+                <th scope="col">{t('Mes', 'Mes', 'Month')}</th>
                 <th scope="col">{t('Notificaciones', 'Notificacions', 'Notifications')}</th>
                 <th scope="col">{t('Personas informadas', 'Persones informades', 'People informed')}</th>
                 <th scope="col">{t('Fuente', 'Font', 'Source')}</th>
@@ -161,6 +162,7 @@ const description = t(
         <p class="aclaracion">{t(
           'Una misma notificación puede indicar varias vías.',
           'Una mateixa notificació pot indicar diverses vies.',
+          'One notification can indicate multiple channels.',
         )}</p>
         <p class="leyenda">
           <span>
@@ -178,7 +180,7 @@ const description = t(
       </figure>
       <div class="pareja">
         <figure class="grafica">
-          <h3>Origen</h3>
+          <h3>{t('Origen', 'Origen', 'Origin')}</h3>
           <Barras datos={ordenar(ultimo.origen)} total={formulario} />
         </figure>
         <figure class="grafica">
@@ -214,6 +216,7 @@ const description = t(
             {numero(ultimo.categorias['Categorías especiales'])} {t(
               'notificaciones incluyen alguna de estas categorías.',
               'notificacions inclouen alguna d’aquestes categories.',
+              'notifications include one of these categories.',
             )}
           </p>
           <Barras datos={ordenar(ultimo.especiales)} total={formulario} />

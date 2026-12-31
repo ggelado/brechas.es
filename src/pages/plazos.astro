@@ -46,6 +46,7 @@ const bloques = [
     texto: t(
       'Días entre el primer día del incidente y el aviso, cuando las fuentes dan las dos fechas.',
       'Dies entre el primer dia de l’incident i l’avís, quan les fonts donen totes dues dates.',
+      'Days between the first day of the incident and the notice, when sources provide both dates.',
     ),
     lista: incidente,
     verbo: t('Ocurrió el', 'Va passar', 'It happened on'),
@@ -56,6 +57,7 @@ const bloques = [
     texto: t(
       'Días entre el momento en que la entidad supo del problema y el aviso.',
       'Dies entre el moment en què l’entitat va tenir coneixement del problema i l’avís.',
+      'Days between when the entity learned of the problem and the notice.',
     ),
     lista: deteccion,
     verbo: t('Se detectó el', 'Es va detectar', 'It was detected on'),
@@ -68,10 +70,12 @@ const medianas = [mediana(incidente.map((c) => c.n)), mediana(deteccion.map((c) 
   title={t(
     'Cuánto tardan las empresas en avisar de una brecha',
     'Quant triguen les empreses a avisar d’una bretxa',
+    'How long companies take to report a breach',
   )}
   description={t(
     `La mitad de las entidades tardó ${decimal(medianas[0])} días o más en avisar desde el incidente. Comparamos las fechas de ${total} brechas documentadas en España.`,
     `La meitat de les entitats va trigar ${decimal(medianas[0])} dies o més a avisar des de l’incident. Comparem les dates de ${total} bretxes documentades a Espanya.`,
+    `Half of the entities took ${decimal(medianas[0])} days or more to report from the incident. We compare the dates of ${total} breaches documented in Spain.`,
   )}
   items={incidente.map((c) => `/brecha/${c.slug}/`)}
 >
@@ -85,6 +89,7 @@ const medianas = [mediana(incidente.map((c) => c.n)), mediana(deteccion.map((c) 
       {t('La primera petición de nuestro', 'La primera petició del nostre', 'Our first request in our')} <a href={enlace('/manifiesto/')}>{t('manifiesto', 'manifest', 'manifesto')}</a> {t(
         'es que las empresas nos avisen en cuanto sepan que una filtración compromete nuestros datos. Esto es lo que tardan.',
         'és que les empreses ens avisin tan bon punt sàpiguen que una filtració compromet les nostres dades. Això és el que triguen.',
+        'is that companies notify us as soon as they know a breach compromises our data. This is how long they take.',
       )}
     </p>
     <dl class="claves tres">
@@ -92,7 +97,7 @@ const medianas = [mediana(incidente.map((c) => c.n)), mediana(deteccion.map((c) 
         <dt>
           {t('días de mediana desde el incidente', 'dies de mediana des de l’incident', 'median days from the incident')}
           <small>
-            {t('la mitad tardó eso o más, en', 'la meitat va trigar això o més, en', 'half took that or more, in')} <b>{incidente.length}</b> casos
+            {t('la mitad tardó eso o más, en', 'la meitat va trigar això o més, en', 'half took that or more, in')} <b>{incidente.length}</b> {t('casos', 'casos', 'cases')}
           </small>
         </dt>
         <dd>{decimal(medianas[0])}</dd>
@@ -101,7 +106,7 @@ const medianas = [mediana(incidente.map((c) => c.n)), mediana(deteccion.map((c) 
         <dt>
           {t('días de mediana desde que se detectó', 'dies de mediana des que es va detectar', 'median days from detection')}
           <small>
-            {t('la mitad tardó eso o más, en', 'la meitat va trigar això o més, en', 'half took that or more, in')} <b>{deteccion.length}</b> casos
+            {t('la mitad tardó eso o más, en', 'la meitat va trigar això o més, en', 'half took that or more, in')} <b>{deteccion.length}</b> {t('casos', 'casos', 'cases')}
           </small>
         </dt>
         <dd>{decimal(medianas[1])}</dd>

@@ -57,7 +57,7 @@ const grupos: Grupo[] = [
     todos: t('Todos los sectores', 'Tots els sectors', 'All sectors'),
     elegido: sector ?? '',
     opciones: sectores.map((s) => ({ valor: claveSector(s), texto: sectorLocal(s, ca, en) }))
-      .sort((a, b) => a.texto.localeCompare(b.texto, ca ? 'ca' : 'es')),
+      .sort((a, b) => a.texto.localeCompare(b.texto, en ? 'en' : ca ? 'ca' : 'es')),
   },
   {
     id: 'dato',
@@ -79,7 +79,7 @@ const nivel = (o: Grupo['opciones'][number]) => o.nivel !== undefined && 'level'
   {orden && <input type="hidden" name="orden" value={orden} />}
   <div class="toolbar">
     <nav id="vistas" aria-label={t('Vista del registro', 'Vista del registre', 'View of the registry')}
-      set:html={pestanas(vista, filtros, recuento, ca)} />
+      set:html={pestanas(vista, filtros, recuento, ca, en)} />
     <div class="tools">
       <div class="search" role="search">
         <label for="buscar">

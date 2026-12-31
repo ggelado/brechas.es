@@ -27,10 +27,12 @@ const anonimos = brechas.filter((b) => b.proveedor_anonimo)
   title={t(
     'Proveedores atacados: un fallo, muchas empresas',
     'Proveïdors atacats, un sol error i moltes empreses',
+    'Attacked providers: one failure, many companies',
   )}
   description={t(
     `Ataques a un proveedor que expusieron datos de los clientes de otras empresas. ${todos.length} orígenes identificados y ${anonimos.length} casos en los que no se ha dicho cuál fue.`,
     `Atacs a proveïdors que van exposar dades de clients d’altres empreses. ${todos.length} orígens identificats i ${anonimos.length} casos en què no s’ha dit quin va ser.`,
+    `Attacks on a provider that exposed data from customers of other companies. ${todos.length} sources identified and ${anonimos.length} cases where it wasn't said which one.`,
   )}
   items={[...todos.flatMap((o) => o.casos), ...anonimos].map((b) => `/brecha/${b.slug}/`)}
 >
@@ -98,6 +100,7 @@ const anonimos = brechas.filter((b) => b.proveedor_anonimo)
         {t(
           'Algunos de estos ataques alcanzaron a más entidades que no han avisado o que no hemos podido documentar.',
           'Alguns d’aquests atacs van afectar més entitats que no han avisat o que no hem pogut documentar.',
+          'Some of these attacks affected more entities that have not reported or that we have not been able to document.',
         )}
       </p>
       <ol class="filas">
@@ -118,6 +121,7 @@ const anonimos = brechas.filter((b) => b.proveedor_anonimo)
         {t(
           'Atribuyeron la brecha a un proveedor y no lo nombraron. Sin ese dato no puedes saber si otras empresas que tienen tus datos trabajan con él.',
           'Van atribuir la bretxa a un proveïdor sense dir-ne el nom. Sense aquesta dada no pots saber si altres empreses que tenen les teves dades hi treballen.',
+          'They attributed the breach to a provider and did not name it. Without that data you cannot know if other companies that have your data work with it.',
         )}
       </p>
       <ol class="filas">

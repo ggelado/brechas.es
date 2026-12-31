@@ -36,7 +36,7 @@ const color = (valor: number) => {
           class="region"
           d={d}
           fill={color(valor)}
-          data-region={etiquetaAepd(nombre, ca)}
+          data-region={etiquetaAepd(nombre, ca, en)}
           data-v={numero(valor)}
           data-n={valor}
           data-p={porcentaje(valor, total)}
@@ -50,7 +50,7 @@ const color = (valor: number) => {
       return (
         <g
           class="region ciudad"
-          data-region={etiquetaAepd(nombre, ca)}
+          data-region={etiquetaAepd(nombre, ca, en)}
           data-v={numero(valor)}
           data-n={valor}
           data-p={porcentaje(valor, total)}

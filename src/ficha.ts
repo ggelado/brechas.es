@@ -3,6 +3,7 @@
 import { guardarMias, leerMias } from './data/mias'
 
 const ca = document.documentElement.lang === 'ca'
+const en = document.documentElement.lang === 'en'
 // Con aria-label, un lector de pantalla no se entera de que ha cambiado el texto del botón.
 const estado = document.getElementById('estado')
 let ultimaCopia = 0
@@ -19,12 +20,12 @@ for (const boton of document.querySelectorAll<HTMLButtonElement>('[data-copiar]'
     clearTimeout(espera)
     try {
       await navigator.clipboard.writeText(texto.textContent!)
-      boton.textContent = ca ? 'Text copiat' : 'Texto copiado'
+      boton.textContent = en ? 'Text copied' : ca ? 'Text copiat' : 'Texto copiado'
     } catch {
       // El prompt y la dirección de «Conectar tu IA» siempre están a la vista.
       const detalles = texto.closest('details')
       if (detalles) detalles.open = true
-      boton.textContent = ca ? 'Copia’l a mà' : 'Cópialo a mano'
+      boton.textContent = en ? 'Copy it by hand' : ca ? 'Copia’l a mà' : 'Cópialo a mano'
     }
     if (estado && copia === ultimaCopia) estado.textContent = boton.textContent
     espera = setTimeout(() => {
@@ -41,7 +42,11 @@ if (marcar) {
   const pintar = () => {
     const mia = leerMias().includes(id)
     marcar.setAttribute('aria-pressed', String(mia))
-    marcar.textContent = ca
+    marcar.textContent = en
+      ? mia
+        ? 'My companies'
+        : 'Add to my companies'
+      : ca
       ? mia
         ? 'A les meves empreses'
         : 'Afegeix a les meves empreses'

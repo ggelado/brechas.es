@@ -3,6 +3,7 @@
 type Alta = [anadida: number, fila: string]
 
 const ca = document.documentElement.lang === 'ca'
+const en = document.documentElement.lang === 'en'
 const resultados = document.getElementById('resultados')!
 // Se guarda ya: al buscar desde la portada, otra lista ocupa su lugar.
 const lista = document.getElementById('brechas')!
@@ -19,7 +20,7 @@ function sumar(filas: HTMLAnchorElement[]) {
 }
 
 export async function mostrar(anterior: number, portada: boolean) {
-  const res = await fetch(`${ca ? '/ca' : ''}/datos/novedades.json?v=${import.meta.env.BRECHAS_BUILD}`)
+  const res = await fetch(`${en ? '/en' : ca ? '/ca' : ''}/datos/novedades.json?v=${import.meta.env.BRECHAS_BUILD}`)
   if (!res.ok) return
   const altas: Alta[] = await res.json()
   const plantilla = document.createElement('template')
@@ -34,7 +35,7 @@ export async function mostrar(anterior: number, portada: boolean) {
       if (!nuevas.has(ficha(fila)) || fila.querySelector('.nueva')) continue
       const marca = document.createElement('span')
       marca.className = 'nueva'
-      marca.textContent = ca ? 'Nova' : 'Nueva'
+      marca.textContent = en ? 'New' : ca ? 'Nova' : 'Nueva'
       fila.querySelector('.nombre')!.append(' ', marca)
     }
   }

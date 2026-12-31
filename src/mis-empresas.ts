@@ -116,7 +116,7 @@ function pintarCruce(lista: Empresa[]) {
     ? t('No se sabe qué datos se expusieron', 'No se sap quines dades es van exposar', 'It is not known what data was exposed')
     : (cruce.length === 1 ? t('dato tuyo ', 'dada teva ', 'your data ') : t('datos tuyos ', 'dades teves ', 'your data ')) +
       (lista.length === 1
-        ? 'en 1 empresa'
+        ? t('en 1 empresa', 'en 1 empresa', 'in 1 company')
         : t(`al juntar ${lista.length} empresas`, `en combinar les dades de ${lista.length} empreses`, `by combining ${lista.length} companies`))
   $('circulando').replaceChildren(
     ...cruce.map(({ letra, nombre, icono, delicado, ruta, con }) => {

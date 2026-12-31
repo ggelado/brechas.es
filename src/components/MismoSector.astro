@@ -13,7 +13,7 @@ interface Props {
   brechas: BrechaEstatica[]
 }
 const { brechas } = Astro.props
-const cruzables = datosCruzables(ca)
+const cruzables = datosCruzables(ca, en)
 // Los iconos que caben en una línea de la tarjeta más estrecha. Los delicados van primero.
 const maximo = 4
 const casos = brechas.map((b) => {
@@ -49,7 +49,7 @@ const casos = brechas.map((b) => {
         {resto > 0 && <span>+{resto}</span>}
         {duda && <span class="duda">?</span>}
       </div>
-      <time datetime={b.fecha}>{fecha(b.fecha, true, ca)}</time>
+      <time datetime={b.fecha}>{fecha(b.fecha, true, ca, en)}</time>
     </li>
   ))}
 </ul>

@@ -90,12 +90,15 @@ for (const c of casos) if (c.revision > modificada) modificada = c.revision
       <section aria-labelledby="sector">
         <h2 id="sector">{sectorLocal(sector, ca, en)} {t('en el registro', 'al registre', 'in the registry')}</h2>
         <p>
-          {ca ? <>
+          {en ? <>
+            In this category there are {casosSector.length} documented breaches of {entidades.size} entities:{' '}
+            {porRiesgo(casosSector, ca, en)}. These are the cases of other entities closest in time:
+          </> : ca ? <>
             En aquesta categoria hi ha {casosSector.length} bretxes documentades de {entidades.size} entitats:{' '}
             {porRiesgo(casosSector, ca)}. Aquests són els casos d’altres entitats més propers en el temps:
           </> : <>
             En esta categoría hay {casosSector.length} brechas documentadas de {entidades.size} entidades:{' '}
-            {porRiesgo(casosSector)}. Estos son los casos de otras entidades más cercanos en el tiempo:
+            {porRiesgo(casosSector, ca, en)}. Estos son los casos de otras entidades más cercanos en el tiempo:
           </>}
         </p>
         <ul>
