@@ -18,7 +18,7 @@ import { contiene, palabras } from './data/busqueda'
 import { cabecera, expandir, type IndiceBusqueda } from './data/indice-busqueda'
 import { filasBrechas, filasEmpresas, gruposExplorar, pestanas } from './data/filas'
 import { categoriaPorClave, expone } from './data/categorias'
-import { enCa, sinIdioma, idioma } from './data/idioma'
+import { enCa, enEn, sinIdioma, idioma } from './data/idioma'
 import { sinResultados } from './data/sin-resultados'
 import { conMarca } from './data/textos'
 
@@ -181,10 +181,11 @@ function renderLocal(datos: DatosLocales, vista: Vista, filtros: Filtros) {
     datos.sectores,
     recuento,
     ca,
+    en,
   )
-  const resumen = resumirLista(vista, filtradas, ca)
+  const resumen = resumirLista(vista, filtradas, ca, en)
   const noindex = !!filtros.q || !recuento[vista]
-  const url = ruta(vista, filtros, ca)
+  const url = ruta(vista, filtros, ca, en)
   const path = url.split('?')[0]
   const canonical = location.origin + path
 
@@ -195,7 +196,7 @@ function renderLocal(datos: DatosLocales, vista: Vista, filtros: Filtros) {
       (filtros.anio || filtros.riesgo || filtros.sector || filtros.dato || filtros.reiteradas)
         ? filtrarLocal(datos, { q: filtros.q }).length
         : filtradas.length
-    resultadosHtml = sinResultados(vista, filtros, datos.empresasOrdenadas, sinFiltros, recuento, ca)
+    resultadosHtml = sinResultados(vista, filtros, datos.empresasOrdenadas, sinFiltros, recuento, ca, en)
   } else if (porEmpresa) {
     const ids = new Set(filtradas.map((b) => b.empresa))
     const empresas = datos.empresasOrdenadas.filter(
@@ -206,12 +207,13 @@ function renderLocal(datos: DatosLocales, vista: Vista, filtros: Filtros) {
       vista,
       filtros,
       ca,
+      en,
     )
   } else {
-    resultadosHtml = filasBrechas(ordenar(columnasBrechas, filtradas, filtros.orden, ca), filtros, 6, ca)
+    resultadosHtml = filasBrechas(ordenar(columnasBrechas, filtradas, filtros.orden, ca), filtros, 6, ca, en)
   }
 
-  const vistasHtml = pestanas(vista, filtros, recuento, ca)
+  const vistasHtml = pestanas(vista, filtros, recuento, ca, en)
 
   return { titulo, pagina, total, descripcion, resumen, noindex, canonical, resultadosHtml, vistasHtml }
 }
@@ -238,7 +240,7 @@ function aplicarSeo(descripcion: string, noindex: boolean, canonical: string) {
     robots.content = 'max-image-preview:large'
     frag.append(link, robots)
     const es = sinIdioma(new URL(canonical).pathname)
-    for (const [hreflang, href] of Object.entries({ es, ca: enCa(es), 'x-default': es })) {
+    for (const [hreflang, href] of Object.entries({ es, ca: enCa(es), en: enEn(es), 'x-default': es })) {
       const alternativo = document.createElement('link')
       alternativo.rel = 'alternate'
       alternativo.hreflang = hreflang
@@ -268,7 +270,7 @@ const guardarPortada = () => {
       for (const [el, nodos] of guardados) el.replaceChildren(...nodos)
       document.getElementById('total')!.textContent = ''
       document.title = titulo
-      buscador.action = ruta('brechas', {}, ca)
+      buscador.action = ruta('brechas', {}, ca, en)
       fijarOrden()
       actualizarIdioma(url)
       aplicarSeo(descripcion, false, canonical)
@@ -286,8 +288,8 @@ export async function actualizar(
 ) {
   const vista = objetivo?.vista ?? vistaActual()
   const filtros = objetivo?.filtros ?? filtrosFormulario()
-  let url = historial ? location.pathname + location.search : ruta(vista, filtros, ca)
-  if (portada && url === ruta('brechas', {}, ca)) url = portada.url
+  let url = historial ? location.pathname + location.search : ruta(vista, filtros, ca, en)
+  if (portada && url === ruta('brechas', {}, ca, en)) url = portada.url
   const turno = ++peticionId
   if (!historial && url === actual) return
   if (url === portada?.url) {
@@ -328,6 +330,7 @@ export async function actualizar(
         datos.sectores,
         (f) => filtrarLocal(datos, f),
         ca,
+        en,
       )
     // La portada no lo tiene.
     const parrafo = document.getElementById('resumen-lista')
@@ -353,7 +356,7 @@ export async function actualizar(
   document.title = conMarca(pagina)
   aplicarSeo(descripcion, noindex, canonical)
   actualizarIdioma(url)
-  buscador.action = ruta(vistaFinal, {}, ca)
+  buscador.action = ruta(vistaFinal, {}, ca, en)
   marcarMenu(vistaFinal)
   fijarOrden(filtrosFinal.orden)
   filtrar.classList.toggle('active', filtrosSelect.some((f) => f.value) || reiteradas.checked)
@@ -368,7 +371,7 @@ export async function actualizar(
 // El menú lateral marca la sección. Al filtrar se cambia de listado sin recargar la página.
 function marcarMenu(vista?: Vista) {
   for (const enlace of document.querySelectorAll('#menu nav a')) {
-    if (vista && enlace.getAttribute('href') === ruta(vista, {}, ca))
+    if (vista && enlace.getAttribute('href') === ruta(vista, {}, ca, en))
       enlace.setAttribute('aria-current', 'true')
     else enlace.removeAttribute('aria-current')
   }
@@ -398,7 +401,7 @@ export function alVolver() {
   const estado =
     esVista(vista) && leer(partes.slice(1).join('/'), new URLSearchParams(location.search), vista)
   if (!estado) return location.reload()
-  buscador.action = ruta(vista, {}, ca)
+  buscador.action = ruta(vista, {}, ca, en)
   buscar.value = estado.q ?? ''
   year.value = estado.anio ?? ''
   risk.value = estado.riesgo ? clave(estado.riesgo) : ''

@@ -10,7 +10,7 @@ let motor: typeof import('./registro-motor') | undefined
 // La promesa se captura de inmediato por si falla la red antes de que llegue el JS.
 const pedir = <T>(archivo: string): Promise<T | null> =>
   fetch(
-    `${document.documentElement.lang === 'ca' ? '/ca' : ''}/datos/${archivo}.json?v=${import.meta.env.BRECHAS_BUILD}`,
+    `${document.documentElement.lang === 'en' ? '/en' : document.documentElement.lang === 'ca' ? '/ca' : ''}/datos/${archivo}.json?v=${import.meta.env.BRECHAS_BUILD}`,
   )
     .then((res) => (res.ok ? (res.json() as Promise<T>) : null))
     .catch(() => null)

@@ -1,6 +1,6 @@
 import { categoriaPorClave, claveDeCategoria } from './categorias.ts'
 import { ordenDe, type Orden } from './columnas.ts'
-import { claveSector, elegirIdioma, localizar, nivel, sectorLocal, esCa } from './idioma.ts'
+import { claveSector, elegirIdioma, localizar, nivel, sectorLocal, esCa, esEn } from './idioma.ts'
 import { articleData, fecha, riesgos, type Distintivos, type Resumen, type Riesgo } from './registro.ts'
 import { de, elegir, limites, porRiesgo } from './textos.ts'
 
@@ -81,7 +81,7 @@ export function leer(
 }
 
 export const esCanonica = (url: URL, vista: Vista, filtros: Filtros) => {
-  const destino = ruta(vista, filtros, esCa(url.pathname))
+  const destino = ruta(vista, filtros, esCa(url.pathname), esEn(url.pathname))
   const corte = destino.indexOf('?')
   return (
     url.pathname === (corte < 0 ? destino : destino.slice(0, corte)) &&

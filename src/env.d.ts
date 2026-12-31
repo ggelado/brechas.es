@@ -101,7 +101,7 @@ declare module 'virtual:registro-estatico' {
       expuestos: string,
     ][]
   }
-  export function registro(ca: boolean): {
+  export function registro(ca: boolean, en?: boolean): {
     brechas: BrechaEstatica[]
     empresas: EmpresaEstatica[]
     origenes: Origen[]

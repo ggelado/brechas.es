@@ -13,13 +13,13 @@ import { cercanas } from '../../data/cercanas'
 import { sustantivo, claveSector, esInstitucion, ruta } from '../../data/filtros'
 import { slug, avisoDel, fecha } from '../../data/registro'
 import { de, descripcionEmpresa, porRiesgo, resumirHistorial, tituloEmpresa } from '../../data/textos'
-import { idioma, esCa, sectorLocal, nivel } from '../../data/idioma'
+import { idioma, esCa, esEn, sectorLocal, nivel } from '../../data/idioma'
 
 const { ca, en, t, enlace } = idioma(Astro.url)
 export const prerender = true
 
 export function getStaticPaths({ routePattern }: { routePattern: string }) {
-  const { brechas, empresas } = registro(esCa(routePattern))
+  const { brechas, empresas } = registro(esCa(routePattern), esEn(routePattern))
   const porEmpresa = Map.groupBy(brechas, (b) => b.empresa)
   const porSector = Map.groupBy(brechas, (b) => b.sector)
   return empresas

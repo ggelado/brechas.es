@@ -25,7 +25,7 @@ import { frasePlazo } from '../../data/plazos'
 import { avisoDel, fecha } from '../../data/registro'
 import { de, descripcionBrecha, tituloBrecha } from '../../data/textos'
 import { esProveedorAjeno } from '../../data/proveedor-ajeno'
-import { idioma, esCa, sectorLocal, nivel } from '../../data/idioma'
+import { idioma, esCa, esEn, sectorLocal, nivel } from '../../data/idioma'
 
 const { ca, en, t, enlace } = idioma(Astro.url)
 const iconos = new Map(datosCruzables(ca, en).map(({ letra, icono }) => [letra, icono]))
@@ -40,7 +40,7 @@ const pasos = {
 export const prerender = true
 
 export function getStaticPaths({ routePattern }: { routePattern: string }) {
-  const { brechas } = registro(esCa(routePattern))
+  const { brechas } = registro(esCa(routePattern), esEn(routePattern))
   const totales = new Map<string, number>()
   for (const b of brechas) totales.set(b.empresa, (totales.get(b.empresa) ?? 0) + 1)
   const porSector = Map.groupBy(brechas, (b) => b.sector)

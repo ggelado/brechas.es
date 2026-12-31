@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto'
 import { globSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { estilos } from './scripts/estilos.mjs'
-import { traducirRegistro } from './scripts/traducciones.mjs'
+import { traducirRegistro, traducirRegistroEn } from './scripts/traducciones.mjs'
 import { leerRegistro } from './scripts/registro.mjs'
 import { defineConfig, passthroughImageService } from 'astro/config'
 import cloudflare from '@astrojs/cloudflare'
@@ -157,8 +157,9 @@ function registroEstaticoPlugin() {
         const original = registroDelBuild()
         cache = `const es = ${JSON.stringify(preparar(original))};
           const cat = ${JSON.stringify(preparar(traducirRegistro(original)))};
+          const en = ${JSON.stringify(preparar(traducirRegistroEn(original)))};
           export const { brechas, empresas } = es;
-          export const registro = (ca) => ca ? cat : es;`
+          export const registro = (ca, enFlag = false) => enFlag ? en : ca ? cat : es;`
       }
       return cache
     },
