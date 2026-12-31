@@ -21,7 +21,18 @@ const nombresCa = {
   contrasena: ['Contrasenya', 'la contrasenya'],
   contacto: ['Telèfon, correu o adreça', 'el telèfon, el correu o l’adreça'],
 } satisfies Record<Dato, [string, string]>
-export function nombreDato(dato: Dato, ca: boolean, tuyo = false) {
+
+const nombresEn = {
+  salud: ['Health data', 'your health data'],
+  dni: ['DNI, NIE or passport', 'your DNI'],
+  tarjeta: ['Bank card', 'your card'],
+  iban: ['IBAN', 'your IBAN'],
+  contrasena: ['Password', 'your password'],
+  contacto: ['Phone, email or address', 'your phone, your email or your address'],
+} satisfies Record<Dato, [string, string]>
+
+export function nombreDato(dato: Dato, ca: boolean, tuyo = false, en: boolean = false) {
+  if (en) return nombresEn[dato][tuyo ? 1 : 0]
   return ca ? nombresCa[dato][tuyo ? 1 : 0] : datosConGuia[dato][tuyo ? 'tuyo' : 'nombre']
 }
 
