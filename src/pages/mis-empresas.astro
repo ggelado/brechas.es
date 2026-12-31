@@ -8,7 +8,7 @@ import Icon from '../components/Icon.astro'
 import Logo from '../components/Logo.astro'
 import { idioma } from '../data/idioma'
 
-const { t, enlace } = idioma(Astro.url)
+const { ca, en, t, enlace } = idioma(Astro.url)
 export const prerender = true
 
 const porEmpresa = Map.groupBy(brechas, (b) => b.empresa)
@@ -23,22 +23,24 @@ const sugeridas = empresas
 ---
 
 <Layout
-  title={t('Mis empresas: qué datos tuyos se pueden cruzar', 'Les meves empreses i les dades que es poden creuar')}
+  title={t('Mis empresas: qué datos tuyos se pueden cruzar', 'Les meves empreses i les dades que es poden creuar', 'My companies: what data of yours can be crossed')}
   description={t(
     'Marca las empresas de las que eres cliente y mira sus brechas, qué datos se expusieron y qué hacer. La lista se guarda solo en tu dispositivo.',
     'Marca les empreses de les quals ets client i consulta’n les bretxes, quines dades es van exposar i què pots fer. La llista només es desa al teu dispositiu.',
+    'Mark the companies you are or were a customer of and check their breaches, what data was exposed and what to do. The list is saved only on your device.',
   )}
 >
   <div class="cifras registros">
     <a class="back" href={enlace('/')}>
       <Icon name="back" />
-      {t('Portada', 'Inici')}
+      {t('Portada', 'Inici', 'Home')}
     </a>
-    <h1>{t('Mis empresas', 'Les meves empreses')}</h1>
+    <h1>{t('Mis empresas', 'Les meves empreses', 'My companies')}</h1>
     <p class="entradilla">
       {t(
         'Marca de cuáles eres o has sido cliente y mira qué datos tuyos se pueden juntar.',
         'Marca de quines empreses ets o has estat client i mira quines dades teves es poden combinar.',
+        'Mark which companies you are or have been a customer of and see what data of yours can be combined.',
       )}
     </p>
     <p class="local">
@@ -47,7 +49,8 @@ const sugeridas = empresas
         <strong>{t(
           'Tu lista se guarda solo en este dispositivo y no se envía a Internet.',
           'La llista només es desa en aquest dispositiu i no s’envia a Internet.',
-        )}</strong> {t('No la recibimos ni podemos verla.', 'No la rebem ni la podem veure.')} <a href={enlace('/criterios/#mis-empresas')}>{t('Cómo funciona', 'Com funciona')}</a>.
+          'Your list is saved only on this device and is not sent to the Internet.',
+        )}</strong> {t('No la recibimos ni podemos verla.', 'No la rebem ni la podem veure.', 'We do not receive it nor can we see it.')} <a href={enlace('/criterios/#mis-empresas')}>{t('Cómo funciona', 'Com funciona', 'How it works')}</a>.
       </span>
     </p>
     <noscript>
@@ -55,17 +58,18 @@ const sugeridas = empresas
         {t(
           'Esta página necesita JavaScript, porque tu lista no sale del navegador. También puedes buscar cada empresa en',
           'Aquesta pàgina necessita JavaScript perquè la llista no surt del navegador. També pots buscar cada empresa',
-        )} <a href={enlace('/empresas/')}>{t('el registro', 'al registre')}</a>.
+          'This page needs JavaScript because your list does not leave the browser. You can also search for each company at',
+        )} <a href={enlace('/empresas/')}>{t('el registro', 'al registre', 'the registry')}</a>.
       </p>
     </noscript>
     <div id="mias" hidden>
       <form id="anadir" role="search">
-        <label for="empresa">{t('Añade una empresa', 'Afegeix una empresa')}</label>
+        <label for="empresa">{t('Añade una empresa', 'Afegeix una empresa', 'Add a company')}</label>
         <input
           id="empresa"
           maxlength="100"
           type="search"
-          placeholder={t('Escribe su nombre', 'Escriu-ne el nom')}
+          placeholder={t('Escribe su nombre', 'Escriu-ne el nom', 'Write its name')}
           autocomplete="off"
           autocapitalize="off"
           spellcheck="false"
@@ -76,10 +80,11 @@ const sugeridas = empresas
         <p id="estado" class="aclaracion" role="status"></p>
       </form>
       <section id="sugeridas" aria-labelledby="sugeridas-titulo" hidden>
-        <h2 id="sugeridas-titulo">{t('Empieza por aquí', 'Comença per aquí')}</h2>
+        <h2 id="sugeridas-titulo">{t('Empieza por aquí', 'Comença per aquí', 'Start here')}</h2>
         <p class="aclaracion">{t(
           'Son las empresas con más brechas en el registro.',
           'Són les empreses amb més bretxes al registre.',
+          'They are the companies with the most breaches in the registry.',
         )}</p>
         <ul class="elegir">
           {sugeridas.map(({ id, nombre }) => (
@@ -95,29 +100,30 @@ const sugeridas = empresas
       <div id="lista" hidden>
         <section aria-labelledby="tuyas">
           <div class="tuyas">
-            <h2 id="tuyas" tabindex="-1">{t('Tu lista', 'La teva llista')}</h2>
-            <button id="vaciar" class="enlace" type="button">{t('Borrar la lista', 'Esborra la llista')}</button>
+            <h2 id="tuyas" tabindex="-1">{t('Tu lista', 'La teva llista', 'Your list')}</h2>
+            <button id="vaciar" class="enlace" type="button">{t('Borrar la lista', 'Esborra la llista', 'Clear the list')}</button>
           </div>
           <ul id="marcadas" class="elegir"></ul>
         </section>
         <section aria-labelledby="circulan">
-          <h2 id="circulan">{t('Lo que se puede saber de ti', 'Què es pot saber de tu')}</h2>
+          <h2 id="circulan">{t('Lo que se puede saber de ti', 'Què es pot saber de tu', 'What can be known about you')}</h2>
           <p class="cruce"><strong id="cuantos"></strong> <span id="de-donde"></span></p>
           <ul id="circulando" class="datos-cruzados"></ul>
           <p id="matiz" class="aclaracion">{t(
             'Pudieron exponerse. Solo cada empresa puede confirmarte si te afecta.',
             'Aquestes dades es podrien haver exposat. Només cada empresa et pot confirmar si t’afecta.',
+            'They could have been exposed. Only each company can confirm if it affects you.',
           )}</p>
           <p id="sin-detalle" class="aclaracion" hidden></p>
         </section>
         <section aria-labelledby="suyas">
-          <h2 id="suyas">{t('Sus brechas', 'Les seves bretxes')}</h2>
+          <h2 id="suyas">{t('Sus brechas', 'Les seves bretxes', 'Their breaches')}</h2>
           <ol id="casos" class="filas"></ol>
         </section>
         <section aria-labelledby="preguntales">
-          <h2 id="preguntales">{t('Pregúntales qué tienen de ti', 'Pregunta’ls quines dades teves tenen')}</h2>
+          <h2 id="preguntales">{t('Pregúntales qué tienen de ti', 'Pregunta’ls quines dades teves tenen', 'Ask them what data they have about you')}</h2>
           <p class="aclaracion">
-            {t('Es tu derecho. Te damos el correo ya escrito.', 'Hi tens dret. Et donem el correu ja redactat.')}
+            {t('Es tu derecho. Te damos el correo ya escrito.', 'Hi tens dret. Et donem el correu ja redactat.', "It's your right. We give you the email already written.")}
           </p>
           <ul id="preguntas" class="elegir"></ul>
         </section>
@@ -127,7 +133,8 @@ const sugeridas = empresas
       {t(
         'El registro es parcial. Que una empresa no aparezca, o aparezca sin un dato, no significa que nunca lo haya perdido. Si falta una brecha,',
         'El registre és parcial. Si una empresa no hi apareix o hi apareix sense una dada, això no vol dir que no l’hagi perduda mai. Si hi falta una bretxa,',
-      )} <a href={enlace('/avisar/')}>{t('avísanos', 'avisa’ns')}</a>.
+        'The registry is partial. If a company does not appear, or appears without a datum, that does not mean it has never lost it. If a breach is missing,',
+      )} <a href={enlace('/avisar/')}>{t('avísanos', 'avisa’ns', 'let us know')}</a>.
     </p>
   </div>
   <script src="../mis-empresas.ts"></script>
