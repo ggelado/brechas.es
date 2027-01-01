@@ -415,7 +415,7 @@ if (host) {
   assert((await sinConexion.text()).includes('name="robots" content="noindex"'))
 
   async function verificarPagina(url) {
-    const { ca, t, lang, enlace } = idioma({ pathname: url })
+    const { ca, en, t, lang, enlace } = idioma({ pathname: url })
     const path = sinIdioma(url)
     assert.equal(enlace(path), url)
     const res = await pedir(url)

@@ -2,7 +2,7 @@ import clave from './clave.json'
 import { accionAviso, claveDePrueba, esLocal, origenTurnstile } from './data/turnstile'
 
 import { idioma } from './data/idioma'
-const { t, lang, en } = idioma(location)
+const { t, lang } = idioma(location)
 
 interface Turnstile {
   render(caja: HTMLElement, opciones: Record<string, unknown>): string
