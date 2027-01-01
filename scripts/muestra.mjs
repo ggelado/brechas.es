@@ -115,9 +115,14 @@ const lineas = [
 ]
 for (const tabla of tablas)
   for (const fila of todas(`SELECT * FROM ${tabla} ORDER BY rowid`).filter(filtros[tabla]))
-    lineas.push(
-      `INSERT INTO ${tabla} (${Object.keys(fila).join(', ')}) VALUES (${Object.values(fila).map(valor).join(', ')});`,
-    )
+    if (tabla === 'traducciones')
+      lineas.push(
+        `INSERT INTO ${tabla} (${Object.keys(fila).join(', ')}) VALUES (${Object.values(fila).map(valor).join(', ')}) ON CONFLICT(original) DO UPDATE SET ca=excluded.ca, en=excluded.en;`,
+      )
+    else
+      lineas.push(
+        `INSERT INTO ${tabla} (${Object.keys(fila).join(', ')}) VALUES (${Object.values(fila).map(valor).join(', ')});`,
+      )
 db.close()
 
 // Un número nuevo en cada versión hace que `bun run datos` la vuelva a aplicar.
