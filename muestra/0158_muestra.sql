@@ -73,7 +73,7 @@ CREATE TABLE "certificaciones" (
   FOREIGN KEY (empresa, fecha) REFERENCES brechas (empresa, fecha) ON UPDATE CASCADE ON DELETE CASCADE,
   CHECK ((norma = 'ENS') = (categoria IS NOT NULL))
 ) STRICT;
-CREATE TABLE traducciones (original TEXT PRIMARY KEY NOT NULL, ca TEXT NOT NULL CHECK(length(ca) > 0));
+CREATE TABLE traducciones (original TEXT PRIMARY KEY NOT NULL, ca TEXT NOT NULL CHECK(length(ca) > 0), en TEXT);
 CREATE TRIGGER brechas_anadida AFTER INSERT ON brechas WHEN NEW.anadida IS NULL
 BEGIN
   UPDATE brechas SET anadida = strftime('%Y-%m-%dT%H:%M:%SZ', 'now') WHERE rowid = NEW.rowid;
