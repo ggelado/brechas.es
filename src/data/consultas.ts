@@ -1,10 +1,10 @@
 import { completarBrecha, leerDetalles, leerIndice, type Entrada, type Indice } from './almacen'
 import { categoriaPorClave, expone } from './categorias'
-import { columnasBrechas, columnasEntidades, ordenar } from './columnas'
+import { ordenarBrechas, entidadesDe } from './orden-listas'
 import { contiene, normalizar, palabras } from './busqueda'
 import { filasBrechas, filasEmpresas, gruposExplorar } from './filas'
 import { sinResultados } from './sin-resultados'
-import { claveSector, contar, esInstitucion, textosListado, type Filtros, type Vista } from './filtros'
+import { claveSector, contar, textosListado, type Filtros, type Vista } from './filtros'
 import { graves, type Brecha, type Resumen } from './registro'
 
 /** Las de mayor riesgo del último mes. Con el mismo riesgo, primero la más reciente. */
@@ -102,15 +102,11 @@ export async function listado(vista: Vista, filtros: Filtros, ca = false, en = f
         : brechas.length
     resultados = sinResultados(vista, filtros, todas, sinFiltros, recuento, ca, en)
   } else if (vista === 'brechas') {
-    const filas = ordenar(columnasBrechas, brechas, filtros.orden, ca, en)
+    const filas = ordenarBrechas(brechas, filtros, ca, en)
     enlaces = filas.map((b) => `/brecha/${b.slug}/`)
     resultados = filasBrechas(filas, filtros, 6, ca, en)
   } else {
-    const ids = new Set(brechas.map((b) => b.empresa))
-    const encontradas = indice
-      .empresasOrdenadas()
-      .filter((e) => ids.has(e.id) && esInstitucion(e) === (vista === 'instituciones'))
-    const filas = ordenar(columnasEntidades, encontradas, filtros.orden, ca, en)
+    const filas = entidadesDe(brechas, vista, filtros, ca, en)
     enlaces = filas.map((e) => `/empresa/${e.id}/`)
     resultados = filasEmpresas(filas, vista, filtros, ca, en)
   }

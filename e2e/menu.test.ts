@@ -1,3 +1,4 @@
+// @vitest-environment happy-dom
 import { beforeAll, expect, test } from 'bun:test'
 import type { Window } from 'happy-dom'
 import { $, abrir, delServidor } from './navegador'

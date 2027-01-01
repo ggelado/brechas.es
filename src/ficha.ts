@@ -57,7 +57,13 @@ if (marcar) {
   }
   marcar.addEventListener('click', () => {
     const ids = leerMias()
-    guardarMias(ids.includes(id) ? ids.filter((i) => i !== id) : [...ids, id])
+    const guardado = guardarMias(ids.includes(id) ? ids.filter((i) => i !== id) : [...ids, id])
+    document.getElementById('estado-mia')!.textContent = guardado
+      ? ''
+      : ca
+        ? 'No s’ha pogut desar el canvi en aquest navegador.'
+        : 'No se ha podido guardar el cambio en este navegador.'
+    if (!guardado) return
     pintar()
   })
   pintar()

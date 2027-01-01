@@ -1,16 +1,16 @@
 import { describe, expect, test } from 'bun:test'
 import { claveIp } from '../src/data/ip'
-import { ipDePrueba } from './navegador'
+import { ipDePrueba, origenLocal } from './servidor'
 
 // La cuenta local dura un minuto: con otra IP, repetir las pruebas no hereda la de antes.
 const ip = ipDePrueba()
-const url = (ruta: string) => process.env.E2E_URL + ruta
+const url = (ruta: string) => origenLocal + ruta
 const navegador = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/143.0.0.0 Safari/537.36'
 const avisar = (agente: string) =>
   Bun.fetch(url('/api/aviso'), {
     method: 'POST',
     headers: {
-      Origin: process.env.E2E_URL!,
+      Origin: origenLocal,
       'Content-Type': 'application/octet-stream',
       'User-Agent': agente,
       'CF-Connecting-IP': ip,
@@ -33,36 +33,42 @@ describe('límite por IP', () => {
     expect(estados.filter((estado) => estado === 429)).toHaveLength(16)
   })
 
-  test('curl se queda esperando al enviar un aviso', async () => {
+  // Tras agotar los avisos, las tres rutas tienen contadores independientes.
+  test.concurrent('curl se queda esperando al enviar un aviso', async () => {
     expect(await espera(avisar('curl/7.88.1'))).toBe(true)
   })
 
-  test('/mcp admite 100 búsquedas al día aunque se hayan agotado los avisos', async () => {
-    const buscar = (agente: string) =>
-      Bun.fetch(url('/mcp'), {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'User-Agent': agente,
-          'CF-Connecting-IP': ip,
-        },
-        body: JSON.stringify({
-          jsonrpc: '2.0',
-          id: 1,
-          method: 'tools/call',
-          params: { name: 'search_breaches', arguments: { company: 'iberdrola' } },
-        }),
-      }).then(
-        async (r) => ((await r.json()) as { result: { isError?: boolean } }).result.isError === true,
-      )
-    const primera = await buscar('curl/7.88.1')
-    const resto = await Promise.all(Array.from({ length: 104 }, () => buscar(navegador)))
-    expect(primera).toBe(false)
-    expect(resto.filter((rechazada) => rechazada)).toHaveLength(5)
-    expect(await espera(buscar('curl/7.88.1'))).toBe(true)
-  })
+  // El plazo cubre 106 peticiones al Worker y la comprobación de 1,5 s con curl.
+  test.concurrent(
+    '/mcp admite 100 búsquedas al día aunque se hayan agotado los avisos',
+    async () => {
+      const buscar = (agente: string) =>
+        Bun.fetch(url('/mcp'), {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'User-Agent': agente,
+            'CF-Connecting-IP': ip,
+          },
+          body: JSON.stringify({
+            jsonrpc: '2.0',
+            id: 1,
+            method: 'tools/call',
+            params: { name: 'search_breaches', arguments: { company: 'iberdrola' } },
+          }),
+        }).then(
+          async (r) => ((await r.json()) as { result: { isError?: boolean } }).result.isError === true,
+        )
+      const primera = await buscar('curl/7.88.1')
+      const resto = await Promise.all(Array.from({ length: 104 }, () => buscar(navegador)))
+      expect(primera).toBe(false)
+      expect(resto.filter((rechazada) => rechazada)).toHaveLength(5)
+      expect(await espera(buscar('curl/7.88.1'))).toBe(true)
+    },
+    15_000,
+  )
 
-  test('/api/correo admite 30 consultas y después responde 429', async () => {
+  test.concurrent('/api/correo admite 30 consultas y después responde 429', async () => {
     const estados = await Promise.all(
       Array.from({ length: 33 }, () =>
         Bun.fetch(url('/api/correo'), {

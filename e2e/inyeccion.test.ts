@@ -1,5 +1,6 @@
+// @vitest-environment happy-dom
 import { beforeAll, expect, test } from 'bun:test'
-import { $, abrir, delServidor, escribir, hasta, ipDePrueba } from './navegador'
+import { $, abrir, delServidor, escribir, hasta, ipDePrueba, origenLocal } from './navegador'
 
 const ataque = `"'><img src=x onerror=alert(1)><script>alert(1)</script>`
 
@@ -20,11 +21,11 @@ test('una búsqueda con código se muestra como texto en el navegador y en el Wo
 })
 
 test('la API rechaza lo que no sale del formulario', async () => {
-  const url = process.env.E2E_URL + '/api/aviso'
+  const url = origenLocal + '/api/aviso'
   const enviar = (headers: Record<string, string>, body: BodyInit = new Uint8Array(500)) =>
     Bun.fetch(url, { method: 'POST', headers, body }).then((res) => res.status)
   const tipo = { 'Content-Type': 'application/octet-stream' }
-  const origen = { Origin: process.env.E2E_URL! }
+  const origen = { Origin: origenLocal }
   expect(await enviar(tipo)).toBe(403)
   expect(await enviar({ ...tipo, Origin: 'https://malo.test' })).toBe(403)
   expect(await enviar({ ...origen, 'Content-Type': 'text/html' })).toBe(415)
@@ -38,10 +39,10 @@ test('un aviso repetido se rechaza aunque traiga una comprobación válida', asy
   const cuerpo = crypto.getRandomValues(new Uint8Array(500))
   const ip = ipDePrueba()
   const enviar = () =>
-    Bun.fetch(process.env.E2E_URL + '/api/aviso', {
+    Bun.fetch(origenLocal + '/api/aviso', {
       method: 'POST',
       headers: {
-        Origin: process.env.E2E_URL!,
+        Origin: origenLocal,
         'CF-Connecting-IP': ip,
         'Content-Type': 'application/octet-stream',
         'X-Turnstile': 'XXXX.DUMMY.TOKEN.XXXX',
@@ -53,7 +54,7 @@ test('un aviso repetido se rechaza aunque traiga una comprobación válida', asy
 })
 
 test('la comilla simple se escapa en la respuesta parcial', async () => {
-  const res = await Bun.fetch(process.env.E2E_URL + '/brechas/?q=' + encodeURIComponent("'"), {
+  const res = await Bun.fetch(origenLocal + '/brechas/?q=' + encodeURIComponent("'"), {
     headers: { 'X-Parcial': '1' },
   })
   const html = await res.text()

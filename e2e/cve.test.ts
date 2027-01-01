@@ -1,3 +1,4 @@
+// @vitest-environment happy-dom
 import { beforeAll, expect, spyOn, test } from 'bun:test'
 import { createHash } from 'node:crypto'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'

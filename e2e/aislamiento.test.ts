@@ -153,3 +153,27 @@ test('el estado del correo y el límite son independientes por visita mientras s
   expect(await consultar()).toEqual({ activo: true })
   expect(permitir).toHaveBeenCalledTimes(3)
 })
+
+test('el despliegue fija la versión, aunque KV y D1 se adelanten', async () => {
+  const { outputs } = await Bun.build({
+    entrypoints: ['./src/data/almacen.ts'],
+    target: 'bun',
+    external: ['cloudflare:workers'],
+    define: {
+      'import.meta.env.DEV': 'false',
+      'import.meta.env.PROD': 'true',
+      'import.meta.env.BRECHAS_MIGRACION': '"desplegada"',
+      'import.meta.env.SITE': '"https://brechas.es"',
+    },
+  })
+  const modulo = await import(
+    'data:text/javascript;base64,' + Buffer.from(await outputs[0].text()).toString('base64')
+  )
+  expect(await modulo.version()).toBe('desplegada')
+  expect(leerKV).not.toHaveBeenCalled()
+  leerKV.mockResolvedValueOnce({ v: 'desplegada', b: [], e: [] })
+  expect((await modulo.leerIndice()).version).toBe('desplegada')
+  expect(leerKV.mock.calls[0][0]).toBe('datos-i4:desplegada')
+  leerKV.mockResolvedValueOnce({ v: 'futura', b: [], f: [] })
+  await expect(modulo.leerDetalles()).rejects.toThrow('D1 no corresponde')
+})

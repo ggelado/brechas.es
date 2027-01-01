@@ -1,8 +1,9 @@
 import { expect, test } from 'bun:test'
 import { enCa } from '../src/data/idioma'
-import { assets } from './navegador'
+import { assets } from './previa'
+import { origenLocal } from './servidor'
 
-const pedir = (ruta: string) => fetch(new URL(ruta, process.env.E2E_URL), { redirect: 'manual' })
+const pedir = (ruta: string) => fetch(new URL(ruta, origenLocal), { redirect: 'manual' })
 
 // Cloudflare rechaza el despliegue entero si se repite una, y ni la compilación ni la vista previa avisan.
 test('no hay redirecciones repetidas', async () => {
@@ -19,7 +20,7 @@ test('una ficha unida a otra redirige en un solo salto', async () => {
     for (const ruta of ['/brecha/renfe-2026-10-03', '/brecha/renfe-2026-10-03/']) {
       const res = await pedir(enlace(ruta))
       expect(res.status).toBe(301)
-      expect(new URL(res.headers.get('location')!, process.env.E2E_URL).pathname).toBe(
+      expect(new URL(res.headers.get('location')!, origenLocal).pathname).toBe(
         enlace('/brecha/renfe-2026-09-25/'),
       )
     }

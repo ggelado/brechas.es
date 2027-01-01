@@ -98,6 +98,7 @@ try {
 const { vulnerabilities, count } = await leerJson(await pedir(cisa), 16 * 1024 * 1024)
 if (!Array.isArray(vulnerabilities) || !count || vulnerabilities.length !== count)
   throw new Error('Catálogo de CISA incompleto')
+if (!corte.startsWith(actual + '-')) throw new Error('El corte del NVD no corresponde al año de CISA')
 const explotados = vulnerabilities.filter((v) => v.dateAdded.startsWith(String(actual)))
 const esDe = (t) => (v) => t.patron.test(`${v.vendorProject} ${v.product}`.toLowerCase())
 const recientes = vulnerabilities

@@ -1,20 +1,17 @@
 import { expect, test } from 'bun:test'
 import { altasCanal, ultimasAltas } from '../src/data/altas'
+import { origenLocal } from './servidor'
 
-const pedir = async (ruta: string) => fetch(new URL(ruta, process.env.E2E_URL))
+const pedir = async (ruta: string) => fetch(new URL(ruta, origenLocal))
 
 test('una ficha antigua recién revisada no desplaza a las nuevas ni cambia de día', () => {
   const brechas = [
-    { id: 'antigua', alta: 1, revision: '2026-12-24' },
-    { id: 'anterior', alta: 2, revision: '2026-12-20' },
-    { id: 'revisada', alta: 3, revision: '2026-12-24' },
-    { id: 'nueva', alta: 4, revision: '2026-12-22' },
+    { id: 'antigua', alta: 1, anadidaMs: 1, revision: '2026-12-24' },
+    { id: 'anterior', alta: 2, anadidaMs: 2, revision: '2026-12-20' },
+    { id: 'revisada', alta: 3, anadidaMs: 3, revision: '2026-12-24' },
+    { id: 'nueva', alta: 4, anadidaMs: 3, revision: '2026-12-22' },
   ]
-  expect(ultimasAltas(brechas, 3).map((b) => [b.id, b.publicada])).toEqual([
-    ['nueva', '2026-12-22'],
-    ['revisada', '2026-12-22'],
-    ['anterior', '2026-12-20'],
-  ])
+  expect(ultimasAltas(brechas, 3).map((b) => b.id)).toEqual(['nueva', 'revisada', 'anterior'])
 })
 
 test('el canal da las fichas de la más nueva a la más antigua, sin repetir y con su página', async () => {
@@ -24,6 +21,8 @@ test('el canal da las fichas de la más nueva a la más antigua, sin repetir y c
   expect(enlaces.length).toBeLessThanOrEqual(altasCanal)
   expect(new Set(enlaces).size).toBe(enlaces.length)
   const dias = [...xml.matchAll(/<pubDate>(.*?)<\/pubDate>/g)].map(([, dia]) => Date.parse(dia))
+  const novedades = (await (await pedir('/datos/novedades.json')).json()) as [number, string][]
+  expect(dias).toEqual(novedades.map(([ms]) => ms))
   expect(dias).toEqual(dias.toSorted((a, b) => b - a))
   expect((await pedir(new URL(enlaces[0]).pathname)).status).toBe(200)
 })

@@ -209,17 +209,18 @@ export const onRequest = defineMiddleware(async ({ isPrerendered, request, url }
   const cacheable = esLectura && !busqueda && !redirigeFiltro
 
   const cache = (caches as unknown as { default: Cache }).default
-  // Solo portada y listados dependen de D1; /avisar/, redirecciones y 404 nunca consultan version().
+  // En producción la versión de datos va ligada al build. No exponer nombres de migraciones en ETag.
   const necesitaDatos = esPortada || (lista && url.pathname.endsWith('/'))
-  const datos = cacheable && necesitaDatos ? await version().catch(() => undefined) : undefined
-  const versionClave =
-    cacheable && esAviso
-      ? import.meta.env.BRECHAS_BUILD
-      : datos
-        ? esPortada
-          ? `${import.meta.env.BRECHAS_BUILD}-${datos}-${new Date().toISOString().slice(0, 10)}`
-          : `${import.meta.env.BRECHAS_BUILD}-${datos}`
-        : undefined
+  const build = import.meta.env.BRECHAS_BUILD
+  const base =
+    !cacheable || (!esAviso && !necesitaDatos)
+      ? undefined
+      : import.meta.env.PROD || esAviso
+        ? build
+        : await version()
+            .then((v) => build + '-' + v)
+            .catch(() => undefined)
+  const versionClave = base && esPortada ? base + '-' + new Date().toISOString().slice(0, 10) : base
   let clave: URL | undefined
   let etag: string | undefined
   if (versionClave) {

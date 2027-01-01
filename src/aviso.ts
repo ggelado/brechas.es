@@ -12,21 +12,43 @@ const claveTurnstile = esLocal(location.hostname) ? claveDePrueba : '0x4AAAAAAG8
 const turnstileDe = () => (window as unknown as { turnstile?: Turnstile }).turnstile
 let guion: Promise<Turnstile> | undefined
 
+// Cada fase tiene su propio plazo. Un envío ambiguo nunca se reintenta automáticamente.
+async function conPlazo<T>(ms: number, tarea: (signal: AbortSignal) => Promise<T>) {
+  const controlador = new AbortController()
+  let reloj: ReturnType<typeof setTimeout> | undefined
+  try {
+    const limite = new Promise<never>((_, rechazar) => {
+      reloj = setTimeout(() => {
+        rechazar(new Error('Tiempo de espera agotado'))
+        controlador.abort()
+      }, ms)
+    })
+    return await Promise.race([tarea(controlador.signal), limite])
+  } finally {
+    clearTimeout(reloj)
+  }
+}
+
 // Se descarga al enviar: quien solo lee la página no se conecta a Turnstile.
 const cargarTurnstile = () =>
-  (guion ??= new Promise<Turnstile>((resolve, reject) => {
-    const listo = () => {
-      const turnstile = turnstileDe()
-      if (turnstile) resolve(turnstile)
-      else reject(Error('Turnstile no está disponible'))
-    }
-    if (turnstileDe()) return listo()
-    const script = document.createElement('script')
-    script.src = origenTurnstile + '/turnstile/v0/api.js?render=explicit'
-    script.onload = listo
-    script.onerror = () => reject(Error('No se ha podido cargar Turnstile'))
-    document.head.append(script)
-  }).catch((error: unknown) => {
+  (guion ??= conPlazo(
+    15_000,
+    (signal) =>
+      new Promise<Turnstile>((resolve, reject) => {
+        const listo = () => {
+          const turnstile = turnstileDe()
+          if (turnstile) resolve(turnstile)
+          else reject(Error('Turnstile no está disponible'))
+        }
+        if (turnstileDe()) return listo()
+        const script = document.createElement('script')
+        script.src = origenTurnstile + '/turnstile/v0/api.js?render=explicit'
+        signal.addEventListener('abort', () => script.remove(), { once: true })
+        script.onload = listo
+        script.onerror = () => reject(Error('No se ha podido cargar Turnstile'))
+        document.head.append(script)
+      }),
+  ).catch((error: unknown) => {
     guion = undefined
     throw error
   }))
@@ -36,27 +58,33 @@ async function comprobar(caja: HTMLElement, alPedirAyuda: () => void) {
   const turnstile = await cargarTurnstile()
   let id: string | undefined
   try {
-    return await new Promise<string>((resolve, reject) => {
-      const fallo = () => {
-        reject(Error('Turnstile no ha dado el visto bueno'))
-        return true
-      }
-      id = turnstile.render(caja, {
-        sitekey: claveTurnstile,
-        action: accionAviso,
-        // Turnstile todavía no ofrece el catalán entre sus idiomas.
-        language: 'es',
-        theme: document.documentElement.dataset.tema === 'oscuro' ? 'dark' : 'light',
-        size: 'flexible',
-        appearance: 'interaction-only',
-        retry: 'never',
-        callback: resolve,
-        'before-interactive-callback': alPedirAyuda,
-        'error-callback': fallo,
-        'timeout-callback': fallo,
-        'unsupported-callback': fallo,
-      })
-    })
+    return await conPlazo(
+      120_000,
+      (signal) =>
+        new Promise<string>((resolve, reject) => {
+          const fallo = () => {
+            reject(Error('Turnstile no ha dado el visto bueno'))
+            return true
+          }
+          id = turnstile.render(caja, {
+            sitekey: claveTurnstile,
+            action: accionAviso,
+            // Turnstile todavía no ofrece el catalán entre sus idiomas.
+            language: 'es',
+            theme: document.documentElement.dataset.tema === 'oscuro' ? 'dark' : 'light',
+            size: 'flexible',
+            appearance: 'interaction-only',
+            retry: 'never',
+            callback: resolve,
+            'before-interactive-callback': () => {
+              if (!signal.aborted) alPedirAyuda()
+            },
+            'error-callback': fallo,
+            'timeout-callback': fallo,
+            'unsupported-callback': fallo,
+          })
+        }),
+    )
   } finally {
     if (id) turnstile.remove(id)
   }
@@ -189,13 +217,16 @@ document.addEventListener('submit', async (event) => {
       crypto.subtle.wrapKey('raw', key, pub, 'RSA-OAEP'),
       crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, codificador.encode(mensaje)),
     ])
-    const res = await fetch('/api/aviso', {
-      method: 'POST',
-      credentials: 'omit',
-      redirect: 'error',
-      headers: { 'X-Turnstile': codigo },
-      body: new Blob([wrapped, iv, data], { type: 'application/octet-stream' }),
-    })
+    const res = await conPlazo(25_000, (signal) =>
+      fetch('/api/aviso', {
+        signal,
+        method: 'POST',
+        credentials: 'omit',
+        redirect: 'error',
+        headers: { 'X-Turnstile': codigo },
+        body: new Blob([wrapped, iv, data], { type: 'application/octet-stream' }),
+      }),
+    )
     // 409: el navegador ha repetido el envío y ya estaba guardado.
     if (res.status === 201 || res.status === 409) {
       texto.value = ''

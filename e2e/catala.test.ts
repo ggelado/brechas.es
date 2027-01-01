@@ -1,17 +1,19 @@
+// @vitest-environment happy-dom
 import { beforeAll, expect, test } from 'bun:test'
 import { enCa, sinIdioma } from '../src/data/idioma'
 import { fecha, avisoDel } from '../src/data/registro'
 import { aEntitat, de } from '../src/data/textos'
 import { categoriasDato, claveDeCategoria } from '../src/data/categorias'
 import { leer, ruta } from '../src/data/filtros'
-import { $, abrir, delServidor, escribir, hasta } from './navegador'
+import { $, abrir, delServidor, escribir, hasta, origenLocal } from './navegador'
+import { listaDelServidor } from './listas'
 
 const cambioIdioma = () => {
   const { pathname, search } = $<HTMLAnchorElement>('#idioma')
   return pathname + search
 }
 const pedir = (ruta: string, headers?: Record<string, string>) =>
-  Bun.fetch(process.env.E2E_URL + ruta, { headers, redirect: 'manual' })
+  Bun.fetch(origenLocal + ruta, { headers, redirect: 'manual' })
 
 beforeAll(() => abrir('/ca/bretxes/'))
 
@@ -63,17 +65,20 @@ test('filtrar en el navegador da las mismas fichas en catalán que en el servido
   expect(cambioIdioma()).toBe('/brechas/')
   const campo = $<HTMLInputElement>('#buscar')
   escribir(campo, 'telèfon')
-  await hasta(() => location.search === '?q=tel%C3%A8fon')
-  const conAcento = await delServidor('/ca/bretxes/?q=tel%C3%A8fon')
-  const enlaces = (base: ParentNode) =>
-    [...base.querySelectorAll('#resultados .row')].map((a) => a.getAttribute('href'))
-  const resultados = enlaces(document)
+  const filas = '#resultados .row'
+  const enlaces = () => [...document.querySelectorAll(filas)].map((a) => a.getAttribute('href'))
+  const [conAcento, sinAcento] = await Promise.all([
+    listaDelServidor('/ca/bretxes/?q=tel%C3%A8fon', filas),
+    listaDelServidor('/ca/bretxes/?q=telefon', filas),
+    hasta(() => location.search === '?q=tel%C3%A8fon'),
+  ])
+  const resultados = enlaces()
   expect(resultados.length).toBeGreaterThan(0)
   expect(resultados.every((h) => h?.startsWith('/ca/bretxa/'))).toBe(true)
-  expect(resultados).toEqual(enlaces(conAcento))
-  expect(resultados).toEqual(enlaces(await delServidor('/ca/bretxes/?q=telefon')))
+  expect(resultados).toEqual(conAcento.enlaces)
+  expect(resultados).toEqual(sinAcento.enlaces)
   expect(cambioIdioma()).toBe('/brechas/?q=tel%C3%A8fon')
-  expect(document.title).toBe(conAcento.title)
+  expect(document.title).toBe(conAcento.servidor.title)
   expect(document.querySelector('link[hreflang]')).toBeNull()
   escribir(campo, '')
   await hasta(() => !location.search)
@@ -83,7 +88,7 @@ test('filtrar en el navegador da las mismas fichas en catalán que en el servido
   riesgo.dispatchEvent(new Event('change', { bubbles: true }))
   await hasta(() => location.pathname === '/ca/bretxes/risc-alt/')
   expect(cambioIdioma()).toBe('/brechas/riesgo-alto/')
-  expect(enlaces(document)).toEqual(enlaces(await delServidor(location.pathname)))
+  expect(enlaces()).toEqual((await listaDelServidor(location.pathname, filas)).enlaces)
   expect($('#resultados').textContent).not.toContain('Riesgo')
   const dato = $<HTMLSelectElement>('#dato')
   expect($('#dato option[value="dni-o-pasaporte"]').textContent).toContain('DNI o passaport')
@@ -91,13 +96,13 @@ test('filtrar en el navegador da las mismas fichas en catalán que en el servido
   dato.dispatchEvent(new Event('change', { bubbles: true }))
   await hasta(() => location.pathname === '/ca/bretxes/risc-alt/dada-dni-o-passaport/')
   expect(cambioIdioma()).toBe('/brechas/riesgo-alto/dato-dni-o-pasaporte/')
-  expect(enlaces(document)).toEqual(enlaces(await delServidor(location.pathname)))
+  expect(enlaces()).toEqual((await listaDelServidor(location.pathname, filas)).enlaces)
 })
 
 test('el formulario sin JS, las respuestas parciales y el 404 respetan el idioma', async () => {
   const redireccion = await pedir('/ca/bretxes/?riesgo=muy-alto&sector=salud')
   expect(redireccion.status).toBe(301)
-  expect(new URL(redireccion.headers.get('location')!, process.env.E2E_URL).pathname).toBe(
+  expect(new URL(redireccion.headers.get('location')!, origenLocal).pathname).toBe(
     '/ca/bretxes/risc-molt-alt/sector-salut/',
   )
   const parcial = await pedir('/ca/bretxes/?q=dni', { 'X-Parcial': '1' })

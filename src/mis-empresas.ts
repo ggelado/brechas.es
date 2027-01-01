@@ -205,7 +205,13 @@ function encontrar(texto: string) {
   const guardadas = new Set(leerMias())
   const libres = catalogo.filter((e) => !guardadas.has(e.id))
   const empieza = (e: Empresa) =>
-    e.texto.startsWith(buscado) ? 0 : e.texto.includes(' ' + buscado) ? 1 : 2
+    e.id === buscado || e.texto === buscado
+      ? -1
+      : e.texto.startsWith(buscado)
+        ? 0
+        : e.texto.includes(' ' + buscado)
+          ? 1
+          : 2
   return libres
     .filter(coincide(texto))
     .sort((a, b) => empieza(a) - empieza(b) || a.nombre.localeCompare(b.nombre, lang))
@@ -278,7 +284,10 @@ function anadir(id: string) {
 }
 
 function quitar(id: string) {
-  guardarMias(leerMias().filter((i) => i !== id))
+  if (!guardarMias(leerMias().filter((i) => i !== id))) {
+    estado.textContent = sinGuardar
+    return
+  }
   pintar()
   estado.textContent = t(
     `Hemos quitado ${empresas.get(id)!.nombre}.`,
@@ -304,7 +313,10 @@ campo.addEventListener('input', buscar)
 $('vaciar').addEventListener('click', () => {
   if (!confirm(t('¿Borrar la lista de este navegador?', 'Vols esborrar la llista d’aquest navegador?', 'Do you want to delete the list from this browser?')))
     return
-  guardarMias([])
+  if (!guardarMias([])) {
+    estado.textContent = sinGuardar
+    return
+  }
   pintar()
   estado.textContent = t('Hemos borrado la lista.', 'Hem esborrat la llista.', 'We deleted the list.')
   campo.focus()

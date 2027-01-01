@@ -5,7 +5,7 @@ import Externo from './Externo.astro'
 import Icon from './Icon.astro'
 import Huella from './Huella.astro'
 import Transiciones from './Transiciones.astro'
-import { autor } from '../data/autor'
+import { identidad, itemsDeLista, migas } from '../data/seo'
 import { idioma, enCa, enEn, sinIdioma } from '../data/idioma'
 import { hermanos } from '../data/hermanos'
 import { iconosLista, icons, type SvgIconName } from '../data/iconos'
@@ -60,29 +60,8 @@ if (/^\/(brechas|empresas|instituciones)\//.test(path)) {
 }
 const cambio = (ca || en ? path : enCa(path)) + (query.size ? '?' + query : '')
 const image = origin + (home && !ca && !en ? '/registro.png' : '/og' + enlace(imagePath ?? path).slice(0, -1) + '.png')
-const lema = t(
-  'Registro público de brechas de seguridad y exposición de datos personales en España',
-  'Registre públic de bretxes de seguretat i exposició de dades personals a Espanya',
-  'Public registry of security breaches and personal data exposure in Spain',
-)
+const { site, publisher, lema, telegram } = identidad(origin, ca, en)
 const imageAlt = home ? 'brechas.es · ' + lema : article ? article.company + ' · ' + article.headline : title
-const telegram = 'https://t.me/brechas_es'
-const publisher = {
-  '@type': 'Organization',
-  '@id': origin + '/#organizacion',
-  name: 'brechas.es',
-  url: absolute('/'),
-  logo: { '@type': 'ImageObject', url: origin + '/icon-512.png', width: 512, height: 512 },
-  description: lema,
-  publishingPrinciples: absolute('/criterios/'),
-  sameAs: [autor.github + '/brechas.es', telegram],
-  founder: {
-    '@type': 'Person',
-    name: autor.nombre,
-    alternateName: 'midudev',
-    sameAs: [autor.linkedin, autor.github],
-  },
-}
 const organization = article?.company ?? company
 const guia = path.startsWith('/guias/') && path !== '/guias/'
 const esArticulo = !!article || guia
@@ -100,15 +79,7 @@ const nested =
   (path.startsWith('/brechas/') && path !== '/brechas/') ||
   (path.startsWith('/empresas/') && path !== '/empresas/') ||
   (path.startsWith('/instituciones/') && path !== '/instituciones/')
-const site = {
-  '@type': 'WebSite',
-  '@id': absolute('/#website'),
-  name: 'brechas.es',
-  alternateName: t('Registro de brechas de seguridad en España', 'Registre de bretxes de seguretat a Espanya', 'Security breach register in Spain'),
-  url: absolute('/'),
-  inLanguage: lang + (en ? '-GB' : '-ES'),
-  publisher: { '@id': publisher['@id'] },
-}
+
 const page = {
   '@type': esArticulo ? 'Article' : items ? 'CollectionPage' : 'WebPage',
   name: title,
@@ -139,17 +110,7 @@ const page = {
     mainEntityOfPage: canonical,
     image,
   }),
-  ...(items && {
-    mainEntity: {
-      '@type': 'ItemList',
-      numberOfItems: items.length,
-      itemListElement: items.map((url, i) => ({
-        '@type': 'ListItem',
-        position: i + 1,
-        url: absolute(url),
-      })),
-    },
-  }),
+  ...(items && { mainEntity: itemsDeLista(items.map(absolute)) }),
   ...(dataset && {
     mainEntity: {
       '@type': 'Dataset',
@@ -182,11 +143,7 @@ const trail = [
   ...(article ? [{ name: article.company, item: absolute(article.url) }] : []),
   { name: article?.headline ?? title, item: canonical },
 ]
-const breadcrumbs = {
-  '@type': 'BreadcrumbList',
-  '@id': canonical + '#breadcrumb',
-  itemListElement: trail.map((entry, i) => ({ '@type': 'ListItem', position: i + 1, ...entry })),
-}
+const breadcrumbs = migas(canonical, trail)
 const schema = noindex
   ? undefined
   : {

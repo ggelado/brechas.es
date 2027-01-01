@@ -1,11 +1,13 @@
+// @vitest-environment happy-dom
 import { expect, test } from 'bun:test'
-import { $, abrir, hasta } from './navegador'
+import { $, abrir, hasta, origenLocal } from './navegador'
 
 test('en la lista completa marca las nuevas, pero no la cuenta como visita', async () => {
-  const altas = (await (
-    await fetch(new URL('/ca/datos/novedades.json', process.env.E2E_URL))
-  ).json()) as [number, string][]
-  const [anterior] = altas.find(([anadida]) => anadida < altas[6][0])!
+  const altas = (await (await fetch(new URL('/ca/datos/novedades.json', origenLocal))).json()) as [
+    number,
+    string,
+  ][]
+  const anterior = altas[Math.min(6, altas.length - 1)][0] - 1
   const guardada = JSON.stringify({ anterior, ultima: Date.now() })
   localStorage.setItem('novedades', guardada)
   await abrir('/ca/bretxes/')

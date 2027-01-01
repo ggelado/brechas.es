@@ -1,22 +1,34 @@
 import { expect, test } from 'bun:test'
+import { datos, type Dato } from '../src/data/guias'
+import { guiasCa } from '../src/data/guias-ca'
 import { guias } from '../src/data/guias-textos'
 
-const policiaOnline = 'denuncias.policia.es/OVD'
-const guardiaCivilOnline = 'guardiacivil.sede.gob.es'
-const texto = (dato: string) => JSON.stringify(guias[dato as keyof typeof guias])
+const guardiaCivil = 'https://guardiacivil.sede.gob.es/procedimiento/portada?idProc=132687'
 
-// La Policía solo admite por internet los cargos hechos con los datos de una tarjeta, no los recibos.
-test('solo la guía de tarjeta enlaza a la denuncia online de la Policía', () => {
-  const conEnlace = Object.keys(guias).filter((dato) => texto(dato).includes(policiaOnline))
-  expect(conEnlace).toEqual(['tarjeta'])
-})
+for (const [idioma, textos] of Object.entries({ es: guias, ca: guiasCa })) {
+  const pasos = (dato: Dato) =>
+    [...textos[dato].ahora, ...textos[dato].usado.pasos].map(([, texto]) => texto).join(' ')
+  const conEnlace = (url: string) => datos.filter((dato) => pasos(dato).includes(`](${url})`)).sort()
 
-test('las guías de IBAN y tarjeta ofrecen la denuncia online de la Guardia Civil', () => {
-  expect(texto('iban')).toContain(guardiaCivilOnline)
-  expect(texto('tarjeta')).toContain(guardiaCivilOnline)
-})
+  test(`${idioma}: solo la guía de tarjeta ofrece la denuncia online de Policía y Ertzaintza`, () => {
+    expect(conEnlace('https://denuncias.policia.es/OVD/')).toEqual(['tarjeta'])
+    expect(conEnlace('https://www.euskadi.eus/denuncia_policial/web01-tramite/es/')).toEqual(['tarjeta'])
+    expect(pasos('tarjeta')).toContain('Euskadi')
+  })
 
-test('las guías de DNI y salud mandan a denunciar en persona', () => {
-  expect(texto('dni')).toContain('no se puede denunciar por internet')
-  expect(texto('salud')).toContain('no se pueden denunciar por internet')
-})
+  test(`${idioma}: la Guardia Civil admite cargos fraudulentos y permite entrar con Cl@ve`, () => {
+    expect(conEnlace(guardiaCivil)).toEqual(['contacto', 'iban', 'tarjeta'])
+    for (const dato of ['iban', 'tarjeta'] as const) {
+      const trasEnlace = pasos(dato).split(guardiaCivil)[1]
+      expect(trasEnlace.split('[')[0]).toContain('Cl@ve')
+    }
+  })
+
+  test(`${idioma}: ante suplantaciones y amenazas indica dónde denunciar en persona`, () => {
+    for (const dato of ['dni', 'salud'] as const) {
+      expect(pasos(dato)).toContain('en persona')
+      expect(pasos(dato)).toContain('Ertzaintza')
+      expect(pasos(dato)).toContain('Mossos d’Esquadra')
+    }
+  })
+}

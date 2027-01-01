@@ -1,6 +1,7 @@
+// @vitest-environment happy-dom
 import { beforeAll, expect, test } from 'bun:test'
 import { codigoSw } from '../src/data/sw'
-import { $, abrir } from './navegador'
+import { $, abrir, origenLocal } from './navegador'
 
 beforeAll(() => abrir('/criterios/'))
 
@@ -44,7 +45,7 @@ test('en Firefox desactiva la precarga, que no deja ver la página sin conexión
 })
 
 test('sin red o si no responde, el service worker enseña la página sin conexión con sus estilos', async () => {
-  const base = process.env.E2E_URL!
+  const base = origenLocal
   const oyentes: Record<string, (e: unknown) => void> = {}
   const guardados = new Map<string, Response>()
   const ruta = (r: string | { url: string }) => new URL(typeof r === 'string' ? r : r.url, base).pathname

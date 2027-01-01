@@ -1,3 +1,4 @@
+// @vitest-environment happy-dom
 import { beforeAll, expect, test } from 'bun:test'
 import { codigoTema } from '../src/data/tema'
 import { $, abrir } from './navegador'

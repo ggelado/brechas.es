@@ -1,3 +1,4 @@
+// @vitest-environment happy-dom
 import { expect, test } from 'bun:test'
 import { $, delServidor } from './navegador'
 

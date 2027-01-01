@@ -21,7 +21,7 @@ const versionBuild = Date.now().toString(36)
 
 // Una sola lectura de las migraciones o de D1 para las páginas, el índice, los logos y las tarjetas.
 let registro
-const registroDelBuild = () => (registro ??= leerRegistro())
+const registroDelBuild = () => (registro ??= leerRegistro({ remoto: process.env.REGISTRO === 'remoto' }))
 
 // El navegador sabe así si hay fichas nuevas desde la última visita sin descargar nada.
 function ultimaAltaPlugin() {
@@ -31,7 +31,7 @@ function ultimaAltaPlugin() {
     resolveId: (origen) => (origen === id ? '\0' + id : undefined),
     load(origen) {
       if (origen !== '\0' + id) return
-      return `export default ${Math.max(...registroDelBuild().brechas.map((b) => Date.parse(b.anadida)))}`
+      return `export default ${Math.max(...registroDelBuild().brechas.map((b) => b.anadidaMs))}`
     },
   }
 }
@@ -88,7 +88,7 @@ function registroEstaticoPlugin() {
               fecha: b.fecha,
               fechaMs: Date.parse(b.fecha),
               alta: b.alta,
-              anadidaMs: Date.parse(b.anadida),
+              anadidaMs: b.anadidaMs,
               riesgo: b.riesgo,
               resumen: b.resumen,
               titulo: b.titulo,
@@ -139,13 +139,16 @@ function registroEstaticoPlugin() {
               detallar(b.datosOriginales, b.expuestos),
             ]),
           }
-          const v = createHash('sha256').update(JSON.stringify(listas)).digest('base64url').slice(0, 10)
           const palabras = indexar(
             brechas.map((b) => [
               cabecera(b.nombre, b.empresa, b.resumen),
               normalizar(b.datos + ' ' + b.titulo),
             ]),
           )
+          const v = createHash('sha256')
+            .update(JSON.stringify([listas, palabras]))
+            .digest('base64url')
+            .slice(0, 10)
           return {
             brechas,
             empresas: empresasRaw,
@@ -336,6 +339,7 @@ export default defineConfig({
     plugins: [aepdPortadaPlugin(), registroEstaticoPlugin(), ultimaAltaPlugin()],
     build: { assetsInlineLimit: 0, modulePreload: { polyfill: false } },
     define: {
+      'import.meta.env.BRECHAS_MIGRACION': JSON.stringify(registroDelBuild().version),
       'import.meta.env.BRECHAS_BUILD': JSON.stringify(versionBuild),
       'import.meta.env.BRECHAS_TRANSICIONES_HASH': JSON.stringify(hash(codigoTransiciones)),
       'import.meta.env.BRECHAS_TEMA_HASH': JSON.stringify(hash(codigoTema)),

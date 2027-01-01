@@ -1,10 +1,18 @@
+// @vitest-environment happy-dom
 import { beforeAll, expect, test } from 'bun:test'
 import { join } from 'node:path'
 import { anuario } from '../src/data/anuario'
 import { huellaAnual } from '../src/data/huella-anual'
 import { $, abrir, assets, delServidor } from './navegador'
 
-beforeAll(() => abrir('/2026/#cap-2'))
+// Las tres comprobaciones sin JavaScript solo leen estos dos documentos.
+const paginas = new Map<string, Document>()
+beforeAll(async () => {
+  await Promise.all([
+    abrir('/2026/#cap-2'),
+    ...['/', '/ca/'].map(async (base) => paginas.set(base, await delServidor(base + '2026/'))),
+  ])
+})
 
 test('agrupa por fecha de aviso y distingue entidades, datos y plazos conocidos', () => {
   const ficha = {
@@ -106,9 +114,8 @@ test('los controles cambian de mes, resaltan el riesgo y comparan los dos plazos
   expect($<HTMLButtonElement>('#anterior').disabled).toBe(true)
 })
 
-test('sin JavaScript siguen los ocho capítulos y hay un trazo por ficha en ambos idiomas', async () => {
-  for (const base of ['/', '/ca/']) {
-    const doc = await delServidor(base + '2026/')
+test('sin JavaScript siguen los ocho capítulos y hay un trazo por ficha en ambos idiomas', () => {
+  for (const [base, doc] of paginas) {
     expect(doc.querySelectorAll('#escenas > section:not([hidden])')).toHaveLength(8)
     expect(doc.querySelectorAll('[data-tiempo]:not([hidden])')).toHaveLength(2)
     expect($('#mandos', doc).hidden).toBe(true)
@@ -123,9 +130,8 @@ test('sin JavaScript siguen los ocho capítulos y hay un trazo por ficha en ambo
   }
 })
 
-test('el efecto en cadena dibuja todas las marcas que cuenta el titular', async () => {
-  for (const base of ['/', '/ca/']) {
-    const doc = await delServidor(base + '2026/')
+test('el efecto en cadena dibuja todas las marcas que cuenta el titular', () => {
+  for (const doc of paginas.values()) {
     const marcas = [...doc.querySelectorAll('.orbita a')].map((a) => a.getAttribute('href'))
     expect(marcas.length).toBeGreaterThan(0)
     expect(new Set(marcas).size).toBe(marcas.length)
@@ -133,9 +139,8 @@ test('el efecto en cadena dibuja todas las marcas que cuenta el titular', async 
   }
 })
 
-test('cada sector conserva su icono al abrir el desglose, en los dos idiomas', async () => {
-  for (const base of ['/', '/ca/']) {
-    const doc = await delServidor(base + '2026/')
+test('cada sector conserva su icono al abrir el desglose, en los dos idiomas', () => {
+  for (const doc of paginas.values()) {
     const sectores = [...doc.querySelectorAll('#todos-sectores a')]
     const iconos = sectores.map((a) =>
       $('.nombre-sector svg[aria-hidden="true"] path', a).getAttribute('d'),

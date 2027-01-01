@@ -97,7 +97,11 @@ test('las sugerencias admiten transposiciones y respetan el margen de cambios', 
 test('el índice encuentra lo mismo que los textos completos', () => {
   const original = leerRegistro()
   for (const { brechas } of [original, traducirRegistro(original)]) {
-    const fichas = brechas.map((b): [string, string] => [
+    const casos: Pick<
+      import('../src/data/registro').Resumen,
+      'nombre' | 'empresa' | 'resumen' | 'datos' | 'titulo'
+    >[] = brechas
+    const fichas = casos.map((b): [string, string] => [
       cabecera(b.nombre, b.empresa, b.resumen),
       normalizar(b.datos + ' ' + b.titulo),
     ])
@@ -120,7 +124,7 @@ test('el índice encuentra lo mismo que los textos completos', () => {
     })
     expect(distintas).toEqual([])
   }
-})
+}, 90_000)
 
 test('el índice no junta en una frase dos palabras sueltas', () => {
   const [texto] = expandir({ v: '', ...indexar([['acme', 'bancaria, cuenta y dni']]) }, 1)

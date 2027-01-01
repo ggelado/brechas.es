@@ -256,13 +256,12 @@ export function textosListado(
   const pagina =
     filtros.q || (filtros.anio && filtros.riesgo) || enEspana.length > limites.titulo ? titulo : enEspana
   if (vista === 'brechas' && !detalle && !filtros.q) {
-    const anio = new Date().getFullYear()
     return {
       titulo,
       pagina: t(
-        `Últimas brechas de seguridad en España (${anio})`,
-        `Últimes bretxes de seguretat a Espanya (${anio})`,
-        `Latest security breaches in Spain (${anio})`,
+        'Últimas brechas de seguridad en España',
+        'Últimes bretxes de seguretat a Espanya',
+        'Latest security breaches in Spain',
       ),
       total,
       descripcion,

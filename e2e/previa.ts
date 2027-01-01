@@ -1,5 +1,9 @@
 import { existsSync } from 'node:fs'
-import { assets, raiz } from './navegador'
+import { availableParallelism } from 'node:os'
+import { join } from 'node:path'
+
+export const raiz = join(import.meta.dir, '..')
+export const assets = join(raiz, '.cloudflare/output/v1/workers/default/assets')
 
 /** Arranca el Worker en un puerto libre y devuelve cómo cerrarlo. */
 export async function arrancar() {
@@ -38,7 +42,14 @@ export async function arrancar() {
 if (import.meta.main) {
   const { puerto, parar } = await arrancar()
   try {
-    const pruebas = Bun.spawn([process.execPath, 'test', '--isolate', ...Bun.argv.slice(2)], {
+    // Los archivos son independientes. Dentro de cada uno, las pruebas comparten la ventana y el orden.
+    const args = Bun.argv.slice(2)
+    const opciones = ['--isolate', '--parallel-delay=0']
+    if (!args.some((arg) => arg === '--parallel' || arg.startsWith('--parallel=')))
+      opciones.push('--parallel=' + Math.min(availableParallelism(), 6))
+    // Bun lanza primero los archivos más lentos de la última ejecución completa.
+    if (!args.length) opciones.push('--timings=.astro/tiempos-e2e.json', '--update-timings')
+    const pruebas = Bun.spawn([process.execPath, 'test', ...opciones, ...args], {
       cwd: raiz,
       stdio: ['inherit', 'inherit', 'inherit'],
       env: { ...process.env, BRECHAS_PUERTO_E2E: puerto },

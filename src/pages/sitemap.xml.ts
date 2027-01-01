@@ -51,14 +51,20 @@ export const GET: APIRoute = ({ site }) => {
       revisionGuias,
     ]),
     ...vistas.flatMap((vista): [string, string][] => [
-      [ruta(vista), ultima],
+      [
+        ruta(vista),
+        vista === 'brechas'
+          ? ultima
+          : reciente(brechas.filter((b) => esInstitucion(b) === (vista === 'instituciones'))),
+      ],
       // Las listas vacías no se indexan: no hay instituciones en la banca, por ejemplo.
-      ...combinaciones
-        .filter(
-          ([, filas]) =>
-            vista === 'brechas' || filas.some((b) => esInstitucion(b) === (vista === 'instituciones')),
-        )
-        .map(([filtros, filas]): [string, string] => [ruta(vista, filtros), reciente(filas)]),
+      ...combinaciones.flatMap(([filtros, filas]): [string, string][] => {
+        const visibles =
+          vista === 'brechas'
+            ? filas
+            : filas.filter((b) => esInstitucion(b) === (vista === 'instituciones'))
+        return visibles.length ? [[ruta(vista, filtros), reciente(visibles)]] : []
+      }),
     ]),
     ...[...porEmpresa].map(([id, filas]): [string, string] => [`/empresa/${id}/`, reciente(filas)]),
     ...brechas.map((b): [string, string] => [`/brecha/${b.slug}/`, b.revision]),

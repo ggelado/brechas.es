@@ -1,15 +1,16 @@
+// @vitest-environment happy-dom
 import { beforeAll, expect, test } from 'bun:test'
 import { visitar } from '../src/data/novedades'
-import { $, abrir, delServidor, escribir, hasta } from './navegador'
+import { $, abrir, delServidor, escribir, hasta, origenLocal } from './navegador'
 
 type Alta = [anadida: number, fila: string]
-const pedir = async (ruta: string) => (await fetch(new URL(ruta, process.env.E2E_URL))).text()
+const pedir = async (ruta: string) => (await fetch(new URL(ruta, origenLocal))).text()
 const altas: Alta[] = []
 const guardada = () => JSON.parse(localStorage.getItem('novedades')!)
 const enlaces = (selector: string, raiz: ParentNode = document) =>
   [...raiz.querySelectorAll(selector)].map((a) => a.getAttribute('href')!)
 /** Las que se añadieron a la vez comparten hora: al menos siete son posteriores a la visita anterior. */
-const anterior = () => altas.find(([anadida]) => anadida < altas[6][0])![0]
+const anterior = () => altas[Math.min(6, altas.length - 1)][0] - 1
 const nuevas = () =>
   altas.filter(([anadida]) => anadida > anterior()).map(([, fila]) => /href="(.*?)"/.exec(fila)![1])
 let ultimas: string[]
@@ -73,7 +74,7 @@ test('las marca también en los resultados de una búsqueda y al borrarla', asyn
   escribir($<HTMLInputElement>('#buscar'), nombre)
   await hasta(() => location.search)
   expect(enlaces('#brechas a.row:has(.nueva)')).toEqual(
-    enlaces('#brechas a.row').filter((a) => antes.includes(a)),
+    enlaces('#brechas a.row').filter((a) => nuevas().includes(a)),
   )
   expect(enlaces('#brechas a.row:has(.nueva)').length).toBeGreaterThan(0)
   $('#borrar').click()

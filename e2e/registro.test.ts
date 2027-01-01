@@ -1,19 +1,8 @@
+// @vitest-environment happy-dom
 import { beforeAll, expect, spyOn, test } from 'bun:test'
 import type { Window } from 'happy-dom'
-import { $, abrir, delServidor, escribir, hasta } from './navegador'
-
-const fichas = (raiz: ParentNode = document) =>
-  [...raiz.querySelectorAll('#resultados a.row')].map((a) => a.getAttribute('href'))
-
-// El listado se filtra en el navegador y ha de dar lo mismo que la página del Worker.
-async function comoElServidor() {
-  const servidor = await delServidor(location.pathname + location.search)
-  expect($('#titulo').textContent).toBe($('#titulo', servidor).textContent)
-  expect($('#resumen-lista').textContent).toBe($('#resumen-lista', servidor).textContent)
-  expect(document.title).toBe(servidor.title)
-  expect($('#facetas').innerHTML).toBe($('#facetas', servidor).innerHTML)
-  expect(fichas()).toEqual(fichas(servidor))
-}
+import { $, abrir, escribir, hasta } from './navegador'
+import { comoElServidor, fichas } from './listas'
 
 beforeAll(() => abrir('/brechas/'))
 
@@ -102,34 +91,6 @@ test('al cambiar de pestaña, «Explora el registro» enlaza a las listas de esa
     expect($('#facetas a').getAttribute('href')).toStartWith(`/${vista}/`)
     await comoElServidor()
   }
-})
-
-test('cada orden de las tres listas da lo mismo que el servidor', async () => {
-  const columnas = () => [...document.querySelectorAll<HTMLAnchorElement>('#resultados .orden')]
-  for (const vista of ['brechas', 'empresas', 'instituciones']) {
-    if (vista !== 'brechas') {
-      $(`#vistas a[href^="/${vista}/"]`).click()
-      await hasta(() => location.pathname === `/${vista}/`)
-    }
-    const porDefecto = fichas()
-    const vistos = new Set<string>()
-    expect(columnas()).toHaveLength(3)
-    // La segunda pulsación invierte el sentido. La última columna deja un orden válido en la siguiente lista.
-    for (const i of [0, 0, 1, 1, 2, 2]) {
-      const destino = new URL(columnas()[i].href)
-      columnas()[i].click()
-      await hasta(() => location.search === destino.search)
-      expect(columnas()[i].matches('.activo')).toBe(true)
-      expect(fichas().toSorted()).toEqual(porDefecto.toSorted())
-      vistos.add(location.search)
-      await comoElServidor()
-      const servidor = await delServidor(location.pathname + location.search)
-      expect($('#resultados .head').innerHTML).toBe($('#resultados .head', servidor).innerHTML)
-    }
-    expect(vistos.size).toBe(6)
-  }
-  $('#vistas a[href^="/brechas/"]').click()
-  await hasta(() => location.pathname === '/brechas/')
 })
 
 test('al ordenar o cambiar de pestaña con el teclado, el foco sigue en el mismo enlace', async () => {

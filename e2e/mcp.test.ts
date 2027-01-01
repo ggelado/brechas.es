@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { enRangos } from '../src/data/asistentes'
-import { ipDePrueba } from './navegador'
+import { ipDePrueba, origenLocal } from './servidor'
 
 // Con una IP propia, las búsquedas no gastan el límite de otros tests.
 const ip = ipDePrueba()
@@ -11,7 +11,7 @@ interface Resultado {
 }
 
 async function buscar(argumentos: Record<string, unknown>) {
-  const res = await Bun.fetch(process.env.E2E_URL + '/mcp', {
+  const res = await Bun.fetch(origenLocal + '/mcp', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'CF-Connecting-IP': ip },
     body: JSON.stringify({
@@ -97,7 +97,7 @@ describe('/mcp sirve para consultar, no para copiar el registro', () => {
 describe('validación de mensajes de /mcp', () => {
   const ping = JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'ping' })
   const enviar = (body: BodyInit, headers: Record<string, string> = {}) =>
-    Bun.fetch(process.env.E2E_URL + '/mcp', {
+    Bun.fetch(origenLocal + '/mcp', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...headers },
       body,
@@ -105,7 +105,7 @@ describe('validación de mensajes de /mcp', () => {
 
   test('en local solo acepta el origen propio o un cliente sin Origin', async () => {
     expect((await enviar(ping)).status).toBe(200)
-    expect((await enviar(ping, { Origin: process.env.E2E_URL! })).status).toBe(200)
+    expect((await enviar(ping, { Origin: origenLocal })).status).toBe(200)
     for (const Origin of ['null', 'https://otro.test', 'https://otro.test/pagina'])
       expect((await enviar(ping, { Origin })).status).toBe(403)
   })

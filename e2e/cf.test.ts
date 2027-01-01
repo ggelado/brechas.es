@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { raiz } from './navegador'
+import { raiz } from './previa'
 
 // En Windows, bunx y cf son .cmd que execFileSync y spawnSync no encuentran: como si no estuvieran en el PATH.
 test('los scripts lanzan cf aunque ni bun ni cf estén en el PATH', () => {

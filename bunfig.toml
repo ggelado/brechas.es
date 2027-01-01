@@ -5,5 +5,4 @@ singleQuote = true
 
 [test]
 root = "e2e"
-environment = "happy-dom"
-preload = ["./e2e/servidor.ts"]
+preload = ["./e2e/entorno.ts"]

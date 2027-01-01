@@ -4,9 +4,10 @@ import { esAsistente } from '../src/data/asistentes'
 import { leerCuerpo } from '../src/data/cuerpo'
 import { filasBrechas, filasEmpresas } from '../src/data/filas'
 import { esPersona } from '../src/data/turnstile'
+import { origenLocal } from './servidor'
 
 const pedir = (ruta: string, opciones?: RequestInit) =>
-  Bun.fetch(process.env.E2E_URL + ruta, { redirect: 'manual', ...opciones })
+  Bun.fetch(origenLocal + ruta, { redirect: 'manual', ...opciones })
 
 test('SVGO conserva los estilos del SVG con las versiones corregidas de los selectores', () => {
   const { optimize } = createRequire(import.meta.resolve('astro'))('svgo')

@@ -42,7 +42,8 @@
   letter-spacing: -0.015em;
 }
 /* Sin JavaScript no hay botón y la línea sobra. */
-.mia:not(:has(:not([hidden]))) {
+.mia:not(:has(button:not([hidden]))),
+#estado-mia:empty {
   display: none;
 }
 .mia small {

@@ -1,3 +1,4 @@
+// @vitest-environment happy-dom
 import { beforeAll, expect, spyOn, test } from 'bun:test'
 import { $, abrir, escribir, hasta } from './navegador'
 

@@ -6,9 +6,10 @@ import Buscador from './Buscador.astro'
 import Explorar from './Explorar.astro'
 import Icon from './Icon.astro'
 import NotaRegistro from './NotaRegistro.astro'
+import { imagenLista } from '../data/seo'
 import Layout from './Layout.astro'
 import { listado } from '../data/consultas'
-import { resumirLista, ruta, type Filtros, type Vista } from '../data/filtros'
+import { resumirLista, type Filtros, type Vista } from '../data/filtros'
 import { idioma } from '../data/idioma'
 
 const { ca, en, t, enlace } = idioma(Astro.url)
@@ -24,22 +25,7 @@ const anios = indice.anios()
 
 <Layout
   title={pagina}
-  imagePath={
-    ruta(
-      vista,
-      !recuento[vista]
-        ? {}
-        : filtros.anio
-          ? { anio: filtros.anio }
-          : filtros.riesgo
-            ? { riesgo: filtros.riesgo }
-            : filtros.sector
-              ? { sector: filtros.sector }
-              : filtros.dato
-                ? { dato: filtros.dato }
-                : { reiteradas: filtros.reiteradas },
-    )
-  }
+  imagePath={imagenLista(vista,filtros,!recuento[vista])}
   description={descripcion}
   items={enlaces}
   {noindex}

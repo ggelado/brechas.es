@@ -1,3 +1,4 @@
+// @vitest-environment happy-dom
 import { beforeAll, expect, test } from 'bun:test'
 import { $, abrir, escribir, hasta } from './navegador'
 
@@ -81,6 +82,36 @@ test('avisa de que ya está en la lista aunque se escriba de otra forma', () => 
     expect(document.querySelectorAll('#resultados button')).toHaveLength(0)
   }
   $(`[data-quitar="${id}"]`).click()
+})
+
+test('si falla el almacenamiento no anuncia un borrado ni pierde el foco', () => {
+  const datos = localStorage.getItem('mis-empresas')
+  const confirmar = globalThis.confirm
+  globalThis.confirm = () => true
+  const propiedad = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')!
+  const original = localStorage
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    value: {
+      getItem: (clave: string) => original.getItem(clave),
+      removeItem() {
+        throw new Error('sin acceso')
+      },
+    },
+  })
+  try {
+    for (const selector of ['[data-quitar="iberdrola"]', '#vaciar']) {
+      const boton = $(selector)
+      boton.focus()
+      boton.click()
+      expect($('#estado').textContent).toContain('no permite')
+      expect(document.activeElement).toBe(boton)
+      expect(localStorage.getItem('mis-empresas')).toBe(datos)
+    }
+  } finally {
+    Object.defineProperty(globalThis, 'localStorage', propiedad)
+    globalThis.confirm = confirmar
+  }
 })
 
 test('quitarla vacía la lista', () => {

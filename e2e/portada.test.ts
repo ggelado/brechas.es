@@ -1,4 +1,6 @@
+// @vitest-environment happy-dom
 import { beforeAll, expect, spyOn, test } from 'bun:test'
+import type { Window } from 'happy-dom'
 import { $, abrir, escribir, hasta } from './navegador'
 
 beforeAll(() => abrir('/'))
@@ -103,4 +105,51 @@ test('el pie enlaza a Brecce junto a la bandera de Italia', () => {
   const enlace = $('footer .hermanos a[href="https://brecce.org/"]')
   expect(enlace.textContent).toContain('Brecce')
   expect(enlace.closest('li')?.querySelector('svg.bandera path')).toBeTruthy()
+})
+
+test('el pie enlaza a Brechas Chile junto a la bandera de Chile', () => {
+  const enlace = $('footer .hermanos a[href="https://brechascl.com/"]')
+  expect(enlace.textContent).toContain('Brechas Chile')
+  expect(enlace.closest('li')?.querySelector('svg.bandera path')).toBeTruthy()
+})
+
+test('el pie enlaza a Datenrisse junto a la bandera de Alemania', () => {
+  const enlace = $('footer .hermanos a[href="https://datenrisse.de/"]')
+  expect(enlace.textContent).toContain('Datenrisse')
+  expect(enlace.closest('li')?.querySelector('svg.bandera path')).toBeTruthy()
+})
+
+test('el cajón móvil aísla el foco y aplica los filtros de portada al confirmar', () => {
+  const { happyDOM } = window as unknown as Window
+  const { innerWidth: width, innerHeight: height } = window
+  const ir = spyOn(location, 'assign').mockImplementation(() => {})
+  const tecla = (key: string, shiftKey = false) =>
+    document.activeElement!.dispatchEvent(
+      new KeyboardEvent('keydown', { key, shiftKey, bubbles: true, cancelable: true }),
+    )
+  try {
+    happyDOM.setViewport({ width: 390, height: 844 })
+    $('#filtrar').click()
+    expect($('#buscar').closest('[inert]')).toBeTruthy()
+    tecla('Tab', true)
+    expect(document.activeElement).toBe($('#listo-filtros'))
+    tecla('Tab')
+    tecla('/')
+    expect(document.activeElement).toBe($('#cerrar-filtros'))
+    $('.chips[data-campo="risk"] [data-valor="alto"]').click()
+    tecla('Escape')
+    expect($('#buscar').closest('[inert]')).toBeNull()
+    expect(document.activeElement).toBe($('#filtrar'))
+    expect($<HTMLSelectElement>('#risk').value).toBe('')
+    $('#filtrar').click()
+    const anio = $('.chips[data-campo="year"] .chip:not([data-valor=""])')
+    anio.click()
+    $('.chips[data-campo="risk"] [data-valor="alto"]').click()
+    expect(ir).not.toHaveBeenCalled()
+    $('#listo-filtros').click()
+    expect(ir.mock.calls).toEqual([['/brechas/' + anio.dataset.valor + '/riesgo-alto/']])
+  } finally {
+    happyDOM.setViewport({ width, height })
+    ir.mockRestore()
+  }
 })

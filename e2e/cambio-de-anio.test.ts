@@ -1,3 +1,4 @@
+// @vitest-environment happy-dom
 import { expect, test } from 'bun:test'
 import { ejeMensual, tramoAnual, vecesAnterior } from '../src/data/aepd-formato'
 import { iniciarGraficas } from '../src/graficas'

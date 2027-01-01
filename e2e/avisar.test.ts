@@ -1,3 +1,4 @@
+// @vitest-environment happy-dom
 import { beforeAll, expect, spyOn, test } from 'bun:test'
 import { join } from 'node:path'
 import { $, abrir, assets, escribir, hasta } from './navegador'
@@ -70,6 +71,36 @@ test('si se alcanza el límite, conserva el borrador y permite reintentar', asyn
     expect(enviar.hasAttribute('aria-busy')).toBe(false)
     expect($('#recibo').hidden).toBe(true)
   } finally {
+    envio.mockRestore()
+  }
+})
+
+test('si Turnstile o el envío se quedan colgados, permite reintentar sin perder el borrador', async () => {
+  const reloj = globalThis.setTimeout
+  const corto = new Proxy(reloj, {
+    apply(fn, ctx, [accion, ms, ...args]) {
+      return Reflect.apply(fn, ctx, [accion, ms >= 15000 ? 40 : ms, ...args])
+    },
+  })
+  const tiempo = spyOn(globalThis, 'setTimeout').mockImplementation(corto)
+  const envio = spyOn(window, 'fetch').mockReturnValue(new Promise(() => {}))
+  try {
+    conTurnstile(() => {})
+    $<HTMLFormElement>('#aviso').requestSubmit()
+    await hasta(() => !enviar.disabled)
+    expect(envio).not.toHaveBeenCalled()
+    expect(texto.value).toBe(mensaje)
+    conTurnstile((opciones) => opciones.callback('codigo-de-prueba'))
+    $<HTMLFormElement>('#aviso').requestSubmit()
+    await hasta(() => $('#estado').textContent!.includes('confirmar el envío'))
+    expect(envio).toHaveBeenCalledTimes(1)
+    expect(envio.mock.calls[0][1]?.signal?.aborted).toBe(true)
+    expect(texto.value).toBe(mensaje)
+    expect(texto.readOnly).toBe(false)
+    expect(enviar.disabled).toBe(false)
+    expect($('#recibo').hidden).toBe(true)
+  } finally {
+    tiempo.mockRestore()
     envio.mockRestore()
   }
 })

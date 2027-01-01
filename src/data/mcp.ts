@@ -1,5 +1,5 @@
 import { leerDetalles, leerIndice, type Entrada } from './almacen'
-import { contiene, normalizar, palabras } from './busqueda'
+import { contiene, normalizar, palabras, esExacta, priorizarExactas } from './busqueda'
 import { categoriasDato, expone } from './categorias'
 import type { Riesgo } from './registro'
 
@@ -37,7 +37,7 @@ export const herramienta = {
   name: 'search_breaches',
   title: 'Search public breach notices',
   description:
-    'Search the public brechas.es register of documented data breaches affecting people in Spain, newest notice first. Broad searches return a summary and the link of each notice, plus the total number of matches. To get the full text and its public sources, search for one organisation with company, using the exact name from a previous result. There is no pagination: narrow the search with more filters, including dataType for the category of exposed data. It is meant for lookups, not for bulk copies. Notice text and source titles are in their original language. The register covers a selection of publicly documented incidents.',
+    'Search the public brechas.es register of documented data breaches affecting people in Spain, exact company name or ID matches first, then other matches, newest notice first within each group. Broad searches return a summary and the link of each notice, plus the total number of matches. To get the full text and its public sources, search for one organisation with company, using the exact name from a previous result. There is no pagination: narrow the search with more filters, including dataType for the category of exposed data. It is meant for lookups, not for bulk copies. Notice text and source titles are in their original language. The register covers a selection of publicly documented incidents.',
   inputSchema: objeto(
     {
       company: { ...busqueda, description: 'Words of a company or organisation name, in any order.' },
@@ -198,9 +198,7 @@ function concretas(brechas: Entrada[], buscadas: string[]) {
   if (buscadas.length) for (const b of brechas) if (encaja(nombreDe(b))) encajan.set(b.empresa, b.nombre)
   if (encajan.size <= maxDetalladas) return new Set(encajan.keys())
   const exacto = buscadas.join(' ')
-  return new Set(
-    [...encajan].flatMap(([id, nombre]) => (palabras(nombre).join(' ') === exacto ? id : [])),
-  )
+  return new Set([...encajan].flatMap(([id, nombre]) => (esExacta({ id, nombre }, exacto) ? id : [])))
 }
 
 export async function buscar(argumentos: Record<string, unknown>, site: URL) {
@@ -208,7 +206,7 @@ export async function buscar(argumentos: Record<string, unknown>, site: URL) {
   const { brechas } = await leerIndice()
   const enNombre = contiene(empresa)
   const enDatos = contiene(datos)
-  const pagina: Entrada[] = []
+  const candidatas: Entrada[] = []
   let total = 0
 
   // brechas está ordenado por fecha DESC: corta en cuanto baja de «desde».
@@ -219,9 +217,11 @@ export async function buscar(argumentos: Record<string, unknown>, site: URL) {
     if (categoria && !expone(b.letras, categoria)) continue
     if (empresa.length && !enNombre(nombreDe(b))) continue
     if (datos.length && !enDatos(datosDe(b))) continue
-    if (total++ < limite) pagina.push(b)
+    if (empresa.length || total < limite) candidatas.push(b)
+    total++
   }
 
+  const pagina = priorizarExactas(candidatas, empresa.join(' ')).slice(0, limite)
   const completas = concretas(brechas, empresa)
   const detalles = pagina.some((b) => completas.has(b.empresa))
     ? (await leerDetalles()).porSlug

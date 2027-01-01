@@ -8,13 +8,12 @@ export const prerender = true
 
 const entidades: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }
 const escapar = (s: string) => s.replace(/[&<>"]/g, (c) => entidades[c])
-const rfc822 = (iso: string) => new Date(iso + 'T00:00:00Z').toUTCString()
 
 export const GET: APIRoute = ({ site, url }) => {
   const { ca, en, t, enlace } = idioma(url)
   const { brechas } = registro(ca, en)
   const items = ultimasAltas(brechas)
-  const actualizado = items.reduce((ultima, b) => (b.revision > ultima ? b.revision : ultima), '')
+  const actualizado = Math.max(...items.flatMap((b) => [b.anadidaMs, Date.parse(b.revision)]))
   const origin = site!.origin
   const home = origin + enlace('/')
   const rssUrl = origin + enlace('/rss.xml')
@@ -29,7 +28,7 @@ export const GET: APIRoute = ({ site, url }) => {
       <title>${titulo}</title>
       <link>${link}</link>
       <guid isPermaLink="true">${link}</guid>
-      <pubDate>${rfc822(b.publicada)}</pubDate>
+      <pubDate>${new Date(b.anadidaMs).toUTCString()}</pubDate>
       <category>${escapar(sectorLocal(b.sector, ca, en))}</category>
       <category>${t('Riesgo', 'Risc', 'Risk')} ${riesgo}</category>
       <description>${descripcion}. ${contexto}</description>
@@ -44,7 +43,7 @@ export const GET: APIRoute = ({ site, url }) => {
     `    <description>${t('Brechas de seguridad y exposición de datos personales en España, según se añaden al registro.', 'Bretxes de seguretat i exposició de dades personals a Espanya a mesura que s’afegeixen al registre.', 'Security breaches and personal data exposure in Spain, as they are added to the register.')}</description>\n` +
     `    <language>${t('es-ES', 'ca-ES', 'en-US')}</language>\n` +
     `    <atom:link href="${rssUrl}" rel="self" type="application/rss+xml" />\n` +
-    (actualizado ? `    <lastBuildDate>${rfc822(actualizado)}</lastBuildDate>\n` : '') +
+    (items.length ? `    <lastBuildDate>${new Date(actualizado).toUTCString()}</lastBuildDate>\n` : '') +
     xmlItems.join('\n') +
     `\n  </channel>\n</rss>`
   return new Response(xml, { headers: { 'Content-Type': 'application/rss+xml; charset=utf-8' } })

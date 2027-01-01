@@ -53,9 +53,9 @@ const nombres = new Map(tecnologias.map(({ id, nombre }) => [id, nombre]))
       </p>
       <p class="alerta">
         <strong>{numero(datos.explotados)}</strong> {t(
-          'añadidos este año a la lista de los que ya usan los atacantes',
-          'afegits enguany a la llista dels que ja utilitzen els atacants',
-          'added this year to the list of those already used by attackers',
+          `añadidos en ${year} a la lista de los que ya usan los atacantes`,
+          `afegits el ${year} a la llista dels que ja utilitzen els atacants`,
+          `added in ${year} to the list of those already used by attackers`,
         )}
       </p>
     </div>
@@ -86,9 +86,9 @@ const nombres = new Map(tecnologias.map(({ id, nombre }) => [id, nombre]))
       <h2 id="tecnologias">{t('¿Usas alguna de estas?', 'En fas servir cap?', 'Do you use any of these?')}</h2>
       <p class="aclaracion">
         {t('Fallos publicados en', 'Errors publicats el', 'Flaws published in')} {year}{t(
-          '. En rojo, los que CISA ha añadido este año a su lista de explotados, aunque sean antiguos.',
-          '. En vermell, els que la CISA ha afegit enguany a la llista d’errors explotats, encara que siguin antics.',
-          '. In red, those that CISA has added this year to its exploited list, even if they are old.',
+          '. En rojo, los que CISA añadió ese año a su lista de explotados, aunque sean antiguos.',
+          '. En vermell, els que la CISA va afegir aquell any a la llista d’errors explotats, encara que siguin antics.',
+          '. In red, those that CISA added that year to its exploited list, even if they are old.',
         )}
       </p>
       <ul class="tecnologias">
@@ -99,7 +99,7 @@ const nombres = new Map(tecnologias.map(({ id, nombre }) => [id, nombre]))
             <strong>{numero(fallos)}</strong>
             <progress aria-hidden="true" max={maximo} value={Math.max(fallos, maximo * 0.012)}></progress>
             <small class:list={{ explotados }}>
-              {explotados ? t(`${explotados} ya explotados`, explotados === 1 ? '1 ja explotat' : `${explotados} ja explotats`, `${explotados} already exploited`) : t('Ninguno explotado', 'Cap d’explotat', 'None exploited')}
+              {explotados ? t(`${explotados} ya explotados`, explotados === 1 ? '1 ja explotat' : `${explotados} ja explotats`, `${explotados} already exploited`) : t('Sin altas en la lista de CISA', 'Sense altes a la llista de la CISA', 'No additions to the CISA list')}
             </small>
           </li>
         ))}

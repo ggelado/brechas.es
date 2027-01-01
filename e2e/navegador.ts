@@ -2,20 +2,22 @@
 // Abre las páginas como lo haría el navegador: el HTML lo da el servidor y los scripts son los compilados.
 import { join } from 'node:path'
 import type { Window } from 'happy-dom'
+import { assets } from './previa'
+import { origenLocal } from './servidor'
 
-export const raiz = join(import.meta.dir, '..')
-export const assets = join(raiz, '.cloudflare/output/v1/workers/default/assets')
+export { assets, origenLocal }
+export { ipDePrueba } from './servidor'
 
-// Cada prueba de límites usa su propia red de documentación para no heredar el cupo de otra.
-export const ipDePrueba = () => '2001:db8:' + crypto.randomUUID().slice(9, 18).replace('-', ':') + '::1'
+// Los scripts se importan de la compilación y happy-dom no descarga CSS.
+const { happyDOM } = window as unknown as Window
+happyDOM.settings.handleDisabledFileLoadingAsSuccess = true
 
 /**
  * Las pruebas de un archivo comparten la ventana. Abre una página por archivo.
  * `retocar` cambia el código de los scripts, por ejemplo para pedir un archivo que ya no existe.
  */
 export async function abrir(ruta: string, retocar?: (codigo: string) => string) {
-  const { happyDOM } = window as unknown as Window
-  const url = new URL(ruta, process.env.E2E_URL)
+  const url = new URL(ruta, origenLocal)
   const html = await (await fetch(url)).text()
   happyDOM.setURL(url.href)
   document.open()
@@ -28,7 +30,7 @@ export async function abrir(ruta: string, retocar?: (codigo: string) => string) 
       continue
     }
     // Junto al original, para que sus import relativos lleguen a los mismos archivos.
-    const copia = archivo.replace(/\.js$/, '.retocado.js')
+    const copia = archivo.replace(/\.js$/, `.retocado-${crypto.randomUUID()}.js`)
     await Bun.write(copia, retocar(await Bun.file(archivo).text()))
     try {
       await import(copia)
@@ -39,19 +41,19 @@ export async function abrir(ruta: string, retocar?: (codigo: string) => string) 
 }
 
 /** La misma página servida por el Worker, sin ejecutar sus scripts. */
-export async function delServidor(ruta: string) {
-  const html = await (await fetch(new URL(ruta, process.env.E2E_URL))).text()
-  return new DOMParser().parseFromString(html, 'text/html')
+export async function delServidor(ruta: string, procesar?: HTMLRewriter) {
+  const html = await (await Bun.fetch(new URL(ruta, origenLocal))).text()
+  return new DOMParser().parseFromString(procesar ? procesar.transform(html) : html, 'text/html')
 }
 
 /** Espera a que la condición se cumpla y devuelve su valor. */
 export async function hasta<T>(condicion: () => T, ms = 2000): Promise<NonNullable<T>> {
   const limite = Date.now() + ms
-  for (;;) {
+  for (let pausa = 1; ; pausa = Math.min(10, pausa * 2)) {
     const valor = condicion()
     if (valor) return valor
     if (Date.now() > limite) throw new Error('No se ha cumplido a tiempo: ' + condicion)
-    await Bun.sleep(10)
+    await Bun.sleep(pausa)
   }
 }
 
