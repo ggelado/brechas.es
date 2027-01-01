@@ -18,14 +18,14 @@ export function sinResultados(
   const detalle = q
     ? t('con', 'amb', 'with') + ` «${esc(q)}»` + (filtrada ? t(' y estos filtros', ' i aquests filtres', ' and these filters') : '')
     : t('con estos filtros', 'amb aquests filtres', 'with these filters')
-  const inicio = t('No tenemos ninguna', 'No tenim cap', 'There are no')
+  const inicio = en ? 'No' : t('No tenemos ninguna', 'No tenim cap', '')
   const todas = ruta(vista, {}, ca, en)
   // Una entidad puede estar en la otra lista.
   if (recuento.brechas) {
     const otra = vista === 'empresas' ? 'instituciones' : 'empresas'
     const destino = esc(ruta(otra, { q, anio, riesgo, sector, dato, reiteradas }, ca, en))
     return (
-      `<div id="empty"><p class="titular">${inicio} ${sustantivo(vista, ca, true, en)} ${detalle}</p>` +
+      `<div id="empty"><p class="titular">${en ? `${inicio} ${sustantivo(vista, ca, false, en)} found` : `${inicio} ${sustantivo(vista, ca, true, en)}`} ${detalle}</p>` +
       `<p class="sugerencia">${t('Sí hay', 'Sí que hi ha', 'There are')} <a href="${destino}">${cuantas(recuento[otra], otra, ca, en)}</a></p>` +
       `<p><a href="${todas}">${t('Ver todas las', 'Mostra totes les', 'See all the')} ${sustantivo(vista, ca, false, en)}</a></p></div>`
     )
@@ -35,9 +35,11 @@ export function sinResultados(
     (e) => `<a href="${localizar('/empresa/', ca, en)}${esc(e.id)}/">${esc(e.nombre)}</a>`,
   )
   const lista =
-    enlaces.length > 1 ? `${enlaces.slice(0, -1).join(', ')} o ${enlaces.at(-1)}` : (enlaces[0] ?? '')
+    enlaces.length > 1
+      ? `${enlaces.slice(0, -1).join(', ')} ${t('o', 'o', 'or')} ${enlaces.at(-1)}`
+      : (enlaces[0] ?? '')
   return (
-    `<div id="empty"><p class="titular">${inicio} ${t('brecha documentada', 'bretxa documentada', 'documented breach')} ${detalle}</p>` +
+    `<div id="empty"><p class="titular">${en ? 'No documented breaches' : `${inicio} ${t('brecha documentada', 'bretxa documentada', '')}`} ${detalle}</p>` +
     (lista ? `<p class="sugerencia">${t('¿Buscabas', 'Buscaves', 'Looking for')} ${lista}?</p>` : '') +
     (q && filtrada && sinFiltros
       ? `<p class="sugerencia"><a href="${esc(ruta('brechas', { q }, ca, en))}">${t('Quitar los filtros', 'Treu els filtres', 'Remove filters')}</a> ${t('y ver', 'i consulta', 'and see')} ${cuantas(sinFiltros, 'brechas', ca, en)}</p>`

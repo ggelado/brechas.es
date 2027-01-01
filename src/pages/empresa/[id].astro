@@ -56,7 +56,7 @@ for (const c of casos) if (c.revision > modificada) modificada = c.revision
   <article>
     <a class="back" href={ruta(lista, {}, ca, en)}>
       <Icon name="back" />
-      {t('Todas las', 'Totes les', 'All the')} {sustantivo(lista, ca, en)}
+      {t('Todas las', 'Totes les', 'All the')} {sustantivo(lista, ca, false, en)}
     </a>
     <div class="meta">
       <Logo {id} size={40} />
@@ -109,8 +109,8 @@ for (const c of casos) if (c.revision > modificada) modificada = c.revision
           ))}
         </ul>
         <p>
-          {t('Consulta también las', 'Consulta també les', 'See also the')} <a href={ruta(lista, { anio }, ca, en)}>{sustantivo(lista, ca, en)} {t('con brechas de', 'amb bretxes del', 'with breaches of')} {anio}</a>{' '}
-          {t('y las', 'i les', 'and the')} <a href={ruta(lista, { riesgo }, ca, en)}>{sustantivo(lista, ca, en)} {t('con brechas de riesgo', 'amb bretxes de risc', 'with breaches at risk')} {nivel(riesgo, ca, en).toLowerCase()}</a>.
+          {t('Consulta también las', 'Consulta també les', 'See also the')} <a href={ruta(lista, { anio }, ca, en)}>{sustantivo(lista, ca, false, en)} {t('con brechas de', 'amb bretxes del', 'with breaches of')} {anio}</a>{' '}
+          {t('y las', 'i les', 'and the')} <a href={ruta(lista, { riesgo }, ca, en)}>{sustantivo(lista, ca, false, en)} {t('con brechas de riesgo', 'amb bretxes de risc', 'with breaches at risk')} {nivel(riesgo, ca, en).toLowerCase()}</a>.
         </p>
       </section>
     )}

@@ -85,9 +85,9 @@ const dibujos: Record<string, Omit<Cruzable, 'letra' | 'nombre'>> = {
  * La letra los abrevia en /datos/registro.json.
  */
 export const datosCruzables = (ca: boolean, en: boolean = false): Cruzable[] =>
-  categoriasDato.map(({ letra, es, ca: enCatalan }) => ({
+  categoriasDato.map(({ letra, es, ca: enCatalan, en: enIngles }) => ({
     letra,
-    nombre: en ? es : ca ? enCatalan : es,
+    nombre: en ? enIngles : ca ? enCatalan : es,
     ...dibujos[letra],
   }))
 export const cruzables = datosCruzables(false)

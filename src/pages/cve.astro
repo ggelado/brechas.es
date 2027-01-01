@@ -77,7 +77,7 @@ const nombres = new Map(tecnologias.map(({ id, nombre }) => [id, nombre]))
             'En todo el mundo, por mes. Bajo cada año, su total. Datos hasta el',
             'Arreu del món, per mes. Sota cada any, el total. Dades fins',
             'Worldwide, per month. Below each year, its total. Data until',
-          )} {(ca || en) && articleData(datos.corte,'a')}{fecha(datos.corte, false, ca, en)}.
+          )} {ca && articleData(datos.corte,'a')}{fecha(datos.corte, false, ca, en)}.
         </p>
       </figure>
     </section>

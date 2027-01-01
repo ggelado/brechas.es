@@ -56,7 +56,7 @@ const formatos = (locale: string) => ({
 })
 const es = formatos('es-ES')
 const cat = formatos('ca-ES')
-const enFormato = formatos('en-ES')
+const enFormato = formatos('en-GB')
 export function nombreMes(mes: string, formatoMes: keyof typeof es = 'largo', ca = false, en: boolean = false) {
   return en ? enFormato[formatoMes].format(new Date(mes + '-01T12:00:00Z')) : (ca ? cat : es)[formatoMes].format(new Date(mes + '-01T12:00:00Z'))
 }

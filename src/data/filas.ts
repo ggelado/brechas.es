@@ -35,7 +35,7 @@ export function pestanas(
   return vistas
     .map((vista) => {
       const url = ruta(vista, { ...filtros, orden: ordenDe(filtros.orden, vista) }, ca, en)
-      const nombre = sustantivo(vista, ca, en)
+      const nombre = sustantivo(vista, ca, false, en)
       const texto = nombre[0].toUpperCase() + nombre.slice(1)
       return `<a href="${esc(url)}"${vista === actual ? ' aria-current="true"' : ''}>${texto} <span>${recuento[vista]}</span></a>`
     })
@@ -59,10 +59,12 @@ export function gruposExplorar(
       .map((s): [string, Filtros] => [sectorLocal(s, ca, en), { sector: claveSector(s) }])
       .sort(([a], [b]) => a.localeCompare(b, en ? 'en' : ca ? 'ca' : 'es')),
     [t('Datos', 'Dades', 'Data')]: categoriasDato.map((c) => [
-      en ? c.conEs : ca ? c.ca : c.es,
+      en ? c.en : ca ? c.ca : c.es,
       { dato: claveDeCategoria(c) },
     ]),
-    Historial: [[t('Con más de una brecha', 'Amb més d’una bretxa', 'More than one breach'), { reiteradas: true }]],
+    [t('Historial', 'Historial', 'History')]: [
+      [t('Con más de una brecha', 'Amb més d’una bretxa', 'More than one breach'), { reiteradas: true }],
+    ],
   }
   const enlace = ([texto, filtros]: [string, Filtros]) => {
     const total = contar(filtrar(filtros))[vista]
