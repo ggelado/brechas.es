@@ -20,9 +20,9 @@ const { t, enlace } = idioma(Astro.url)
     <h1>{t('Aviso legal', 'Avís legal', 'Legal notice')}</h1>
     <h2 id="titular">{t('Quién es el titular', 'Qui n’és el titular', 'Who is the owner')}</h2>
     <div class="titular">
-      <img src="/midudev.webp" width="132" height="132" alt={'Foto de ' + autor.nombre} decoding="async" />
+      <img src="/midudev.webp" width="132" height="132" alt={t('Foto de ', 'Foto de ', 'Photo of ') + autor.nombre} decoding="async" />
       <ul>
-        <li><strong>Titular:</strong> {autor.nombre}, midudev</li>
+        <li><strong>{t('Titular:', 'Titular:', 'Owner:')}</strong> {autor.nombre}, midudev</li>
         <li><strong>{t('Residencia:', 'Residència:', 'Residence:')}</strong> {t(autor.residencia, autor.residencia.replace('España', 'Espanya'), autor.residencia.replace('España', 'Spain'))}</li>
         <li><strong>{t('Correo:', 'Correu:', 'Email:')}</strong> <a href="mailto:aviso@brechas.es">aviso@brechas.es</a></li>
         <li>
