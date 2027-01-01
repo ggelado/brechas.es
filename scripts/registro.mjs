@@ -86,7 +86,7 @@ export function leerRegistro() {
     certificaciones,
     cronologia,
     traducciones: new Map(traducciones.map(({ original, ca }) => [original, ca])),
-    traduccionesEn: new Map(traducciones.map(({ original, en }) => [original, en || null])),
+    traduccionesEn: new Map(traducciones.map(({ original, en }) => [original, en])),
     historial: Map.groupBy(brechas, (b) => b.empresa),
   }
 }

@@ -38,7 +38,7 @@ const plazos = [
   { nombre: t('Desde la detección', 'Des de la detecció', 'From detection'), ...a.deteccion },
   { nombre: t('Desde el incidente', 'Des de l’incident', 'From incident'), ...a.incidente },
 ]
-const numero = (n: number) => n.toLocaleString(lang + '-ES')
+const numero = (n: number) => n.toLocaleString(en ? 'en-GB' : lang + '-ES')
 const identificacion = a.categorias.find((d) => d.dato === 'dni')!.cantidad
 const alto = a.niveles[0].cantidad + a.niveles[1].cantidad
 const capitulos = [
@@ -73,8 +73,9 @@ const titulo = t('La huella de 2026', 'L’empremta del 2026', 'The 2026 footpri
 <Layout
   anuario
   title={titulo + t(' · Brechas de security en España', ' · Bretxes de seguretat a Espanya', ' · Security breaches in Spain')}
-  description={ca
-    ? 'Un recorregut interactiu pels ' + a.total + ' avisos de bretxes del 2026 a Espanya. Explora els sectors, les dades en risc i quant es va trigar a avisar.'
+  description={en
+    ? 'An interactive tour of the ' + a.total + ' breach notices of 2026 in Spain. Explore sectors, data at risk and how long it took to notify.'
+    : ca ? 'Un recorregut interactiu pels ' + a.total + ' avisos de bretxes del 2026 a Espanya. Explora els sectors, les dades en risc i quant es va trigar a avisar.'
     : 'Un recorrido interactivo por los ' + a.total + ' avisos de brechas de 2026 en España. Explora los sectores, los datos en riesgo y cuánto se tardó en avisar.'}
   revision={a.revision}
 >
@@ -106,9 +107,7 @@ const titulo = t('La huella de 2026', 'L’empremta del 2026', 'The 2026 footpri
         <div class="texto">
           <h2 id="tit-1">{t('La huella', 'L’empremta', 'The footprint')}<br />{t('de 2026', 'del 2026', 'of 2026')}</h2>
           <p class="bajada">
-            {ca
-              ? a.total + ' avisos de bretxes a Espanya, ' + a.entidades + ' entitats. Cada traç és un avís i el color indica el risc estimat.'
-              : a.total + ' avisos de brechas en España, ' + a.entidades + ' entidades. Cada trazo es un aviso y su color indica el riesgo estimado.'}
+            {en ? a.total + ' breach notices in Spain, ' + a.entidades + ' entities. Each stroke is a notice and the color indicates the estimated risk.' : ca ? a.total + ' avisos de bretxes a Espanya, ' + a.entidades + ' entitats. Cada traç és un avís i el color indica el risc estimat.' : a.total + ' avisos de brechas en España, ' + a.entidades + ' entidades. Cada trazo es un aviso y su color indica el riesgo estimado.'}
           </p>
           <a class="accion empezar" href="#cap-2">
             {t('Ver el informe', 'Veure l’informe', 'View the report')} <Icon name="arrow" size={20} />
@@ -171,7 +170,7 @@ const titulo = t('La huella de 2026', 'L’empremta del 2026', 'The 2026 footpri
         <div class="ranking">
           <h3>{t('Sectores con más avisos', 'Sectors amb més avisos', 'Sectors with most notices')}</h3>
           {a.sectores.slice(0,5).map(({ sector, cantidad }) => (
-            <a href={ruta('brechas', { anio, sector: claveSector(sector) }, ca)}>
+            <a href={ruta('brechas', { anio, sector: claveSector(sector) }, ca, en)}>
               <NombreSector sector={sector} ca={ca} en={en} /><b>{cantidad}</b>
               <svg width="100%" height="8" aria-hidden="true">
                 <rect width="100%" height="8" rx="4" fill="currentColor" opacity=".14" />
@@ -197,8 +196,7 @@ const titulo = t('La huella de 2026', 'L’empremta del 2026', 'The 2026 footpri
             ))}
           </div>
           <p class="matiz">
-            {ca ? 'El risc és una estimació editorial. En ' + a.pendientes + ' casos, l’abast encara està per confirmar.'
-              : 'El riesgo es una estimación editorial. En ' + a.pendientes + ' casos, el alcance sigue por confirmar.'}
+            {en ? 'Risk is an editorial estimate. In ' + a.pendientes + ' cases, the scope is yet to be confirmed.' : ca ? 'El risc és una estimació editorial. En ' + a.pendientes + ' casos, l’abast encara està per confirmar.' : 'El riesgo es una estimación editorial. En ' + a.pendientes + ' casos, el alcance sigue por confirmar.'}
           </p>
           <a class="detalle-anual" href={enlace('/criterios/#riesgo')}>{t('Cómo se estima el riesgo', 'Com s’estima el risc', 'How risk is estimated')} <Icon name="arrow" /></a>
         </div>
@@ -211,9 +209,7 @@ const titulo = t('La huella de 2026', 'L’empremta del 2026', 'The 2026 footpri
         <div class="texto">
           <h2 id="tit-5">{t('Los datos en juego', 'Les dades en joc', 'The data at stake')}</h2>
           <p class="bajada">
-            {ca
-              ? 'El DNI, el NIE o el passaport apareixen entre les dades que es podrien haver exposat en ' + identificacion + ' avisos.'
-              : 'El DNI, el NIE o el pasaporte figuran entre los datos que pudieron quedar expuestos en ' + identificacion + ' avisos.'}
+            {en ? 'DNI, NIE or passport appear among the data that may have been exposed in ' + identificacion + ' notices.' : ca ? 'El DNI, el NIE o el passaport apareixen entre les dades que es podrien haver exposat en ' + identificacion + ' avisos.' : 'El DNI, el NIE o el pasaporte figuran entre los datos que pudieron quedar expuestos en ' + identificacion + ' avisos.'}
           </p>
           <p class="matiz">{t('Una ficha puede mencionar varios tipos de datos.', 'Una fitxa pot esmentar diversos tipus de dades.', 'A file can mention several types of data.')}]
             <span class="solo-pantalla">{t(' Elige uno para ver qué hacer si te afecta.', ' Tria’n un per saber què has de fer si t’afecta.', ' Choose one to see what to do if it affects you.')}</span>
@@ -288,7 +284,7 @@ const titulo = t('La huella de 2026', 'L’empremta del 2026', 'The 2026 footpri
               <span>{nombre}</span>
               <strong>{mediana == null ? '—' : numero(mediana)}</strong>
               <b>{mediana === 1 ? t('día', 'dia', 'day') : t('días', 'dies', 'days')}</b>
-              <span>Mediana de {casos}{casos === 1 ? t(' caso', ' cas', ' case') : ' cases'}</span>
+              <span>Mediana de {casos}{casos === 1 ? t(' caso', ' cas', ' case') : t(' casos', ' casos', ' cases')}</span>
             </div>
           ))}
         </div>
@@ -302,7 +298,7 @@ const titulo = t('La huella de 2026', 'L’empremta del 2026', 'The 2026 footpri
             'Choose the companies you are a customer of and cross-reference their notices from all years. The list is saved only on your device.')})</p>
           <div class="salidas">
             <a class="accion" href={enlace('/mis-empresas/')}>{t('Revisar mis empresas', 'Revisar les meves empreses', 'Review my companies')} <Icon name="arrow" size={20} /></a>
-            <a class="detalle-anual" href={lista}>{t('Ver los ', 'Veure els ', 'View the ')}{a.total} notices <Icon name="arrow" /></a>
+            <a class="detalle-anual" href={lista}>{t('Ver los ', 'Veure els ', 'View the ')}{a.total} {t('notices', 'avisos', 'notices')} <Icon name="arrow" /></a>
           </div>
         </div>
         <div class="lamina">

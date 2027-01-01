@@ -63,6 +63,7 @@ type FilaEntidad = [
   publica: 'empresa' | 'organismo' | null,
   participacion_publica: string | null,
   participacionCa: string | null,
+  participacionEn: string | null,
 ]
 type FilaIndice = [
   empresa: string,
@@ -103,7 +104,7 @@ interface Comprobacion {
 
 const intervaloSuave = 5 * 60_000
 const intervaloDuro = 15 * 60_000
-const formato = '4'
+const formato = '5'
 const alfabeticoEs = new Intl.Collator('es').compare
 const alfabeticoCa = new Intl.Collator('ca').compare
 const alfabeticoEn = new Intl.Collator('en').compare
@@ -118,7 +119,7 @@ const sqlBrechas = `SELECT b.rowid, b.empresa, b.fecha, b.riesgo, b.resumen, b.t
    LEFT JOIN traducciones t ON t.original = b.titulo
    LEFT JOIN traducciones d ON d.original = b.datos`
 const sqlEmpresas = `SELECT e.id, e.nombre, e.sector, e.ibex35, e.gran_empresa, e.publica, e.participacion_publica,
-    p.ca participacionCa
+    p.ca participacionCa, p.en participacionEn
    FROM empresas e LEFT JOIN traducciones p ON p.original = e.participacion_publica`
 const sqlFuentes = 'SELECT empresa, fecha, orden, titulo, url FROM fuentes'
 
@@ -225,6 +226,9 @@ type FilaBrechaDB = Omit<Brecha, keyof Distintivos | 'nombre' | 'fuentes'> & {
   resumenCa: string | null
   tituloCa: string | null
   datosCa: string | null
+  resumenEn: string | null
+  tituloEn: string | null
+  datosEn: string | null
 }
 interface FilaFuenteDB {
   empresa: string
@@ -310,8 +314,8 @@ function construirIndice(copia: CopiaIndice, ca = false, en = false): Indice {
     ibex35,
     gran_empresa,
     publica,
-    participacion,
     participacionCa,
+    participacionEn,
   ] of copia.e)
     entidades.set(id, {
       id,
@@ -320,7 +324,7 @@ function construirIndice(copia: CopiaIndice, ca = false, en = false): Indice {
       ibex35,
       gran_empresa,
       publica,
-      participacion_publica: ca ? participacionCa : participacion,
+      participacion_publica: en ? participacionEn : ca ? participacionCa : participacion,
     })
 
   const brechas: Entrada[] = new Array(copia.b.length)

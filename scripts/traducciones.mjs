@@ -68,7 +68,9 @@ export function traducirRegistroEn(registro) {
   const traducido = (texto) => {
     if (!texto) return texto
     const en = traduccionesEn.get(texto)
-    return en ?? texto
+    if (!en)
+      throw new Error('Falta la traducción al inglés. Ejecuta bun run ingles. ' + texto.slice(0, 60))
+    return en
   }
   const resultado = { ...registro }
   for (const [tabla, nombres] of Object.entries(campos))

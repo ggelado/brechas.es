@@ -2,7 +2,7 @@
 // una cuenta de Cloudflare. Solo publica unas pocas fichas, elegidas para que se vean todos los casos
 // que tratan las páginas y las pruebas. Vuelve a generarla cuando cambie el esquema.
 import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
-import { comprobarTraducciones, originales } from './traducciones.mjs'
+import { comprobarTraducciones, comprobarTraduccionesEn, originales } from './traducciones.mjs'
 import { aplicarMigraciones } from './registro.mjs'
 import { datos, leerDatos } from '../src/data/guias.ts'
 import { riesgos, slug } from '../src/data/registro.ts'
@@ -94,7 +94,11 @@ const textos = originales(seleccion)
 const traducciones = new Map(
   todas('SELECT original, ca FROM traducciones').map(({ original, ca }) => [original, ca]),
 )
+const traduccionesEn = new Map(
+  todas('SELECT original, en FROM traducciones').map(({ original, en }) => [original, en]),
+)
 comprobarTraducciones({ ...seleccion, traducciones })
+comprobarTraduccionesEn({ ...seleccion, traduccionesEn })
 tablas.push('traducciones')
 filtros.traducciones = (fila) => textos.has(fila.original)
 
