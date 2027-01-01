@@ -4,7 +4,7 @@ import { strict as assert } from 'node:assert'
 import { accessSync } from 'node:fs'
 import { setTimeout } from 'node:timers/promises'
 import { parrafos } from '../src/data/parrafos.ts'
-import { comprobarTraducciones, comprobarTraduccionesEn, traducirRegistro } from './traducciones.mjs'
+import { comprobarTraducciones, comprobarTraduccionesEn, traducirRegistro, traducirRegistroEn } from './traducciones.mjs'
 import { leerRegistro } from './registro.mjs'
 import { ultimasAltas } from '../src/data/altas.ts'
 import { categoriasDato, claveDeCategoria, expone } from '../src/data/categorias.ts'
@@ -204,7 +204,7 @@ for (const ca of [false, true]) {
       (ca ? '/ca' : '') + '/empresa/' + id + '/',
     )
 }
-for (const en of [true]) {
+{
   const local = traducirRegistroEn(registro)
   titles.clear()
   descriptions.clear()
