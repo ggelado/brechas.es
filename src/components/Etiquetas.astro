@@ -3,7 +3,7 @@ import Icon from './Icon.astro'
 import type { Distintivos } from '../data/registro'
 import { idioma } from '../data/idioma'
 
-const { ca, en, t, enlace } = idioma(Astro.url)
+const { t, enlace } = idioma(Astro.url)
 interface Props {
   empresa?: Distintivos & { nombre: string }
   /** El alcance de la brecha sigue sin aclararse. */

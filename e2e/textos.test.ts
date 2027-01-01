@@ -16,7 +16,7 @@ test('los nombres llevan su artículo', () => {
 
 test('el título lleva la entidad, el mes y lo que quepa de la ayuda', () => {
   const titulo = (nombre: string, total?: number) =>
-    tituloBrecha({ nombre, fecha: '2026-12-01', resumen: 'DNI y correo' }, false, total)
+    tituloBrecha({ nombre, fecha: '2026-12-01', resumen: 'DNI y correo' }, false, false, total)
   expect(titulo('DGT')).toBe('DGT: brecha de seguridad (dic. 2026), qué datos y qué hacer')
   expect(titulo('Heymondo')).toBe('Heymondo: brecha de seguridad (dic. 2026) y qué hacer')
   expect(titulo('Ayuntamiento de Murcia')).toBe(

@@ -77,7 +77,7 @@ test('filtrar en el navegador da las mismas fichas en catalán que en el servido
   expect(document.querySelector('link[hreflang]')).toBeNull()
   escribir(campo, '')
   await hasta(() => !location.search)
-  expect(document.querySelectorAll('link[hreflang]')).toHaveLength(3)
+  expect(document.querySelectorAll('link[hreflang]')).toHaveLength(4)
   const riesgo = $<HTMLSelectElement>('#risk')
   riesgo.value = 'alto'
   riesgo.dispatchEvent(new Event('change', { bubbles: true }))

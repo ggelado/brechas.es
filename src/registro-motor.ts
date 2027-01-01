@@ -27,7 +27,7 @@ const inicio = enlace('/')
 const cambio = document.querySelector<HTMLAnchorElement>('#idioma')!
 function actualizarIdioma(url: string) {
   const es = sinIdioma(url)
-  cambio.href = en ? enEn(es) : ca ? enCa(es) : es
+  cambio.href = ca || en ? es : enCa(es)
 }
 const buscador = document.querySelector<HTMLFormElement>('#buscador')!
 const campo = <T extends HTMLElement>(id: string) => buscador.querySelector<T>('#' + id)!

@@ -193,14 +193,14 @@ for (const ca of [false, true]) {
   descriptions.clear()
   for (const b of local.brechas)
     verificarTextos(
-      conMarca(tituloBrecha(b, ca, local.historial.get(b.empresa).length)),
-      descripcionBrecha(b, ca),
+      conMarca(tituloBrecha(b, ca, false, local.historial.get(b.empresa).length)),
+      descripcionBrecha(b, ca, false),
       (ca ? '/ca/bretxa/' : '/brecha/') + slug(b) + '/',
     )
   for (const { id, nombre } of empresas)
     verificarTextos(
-      conMarca(tituloEmpresa(nombre, ca)),
-      descripcionEmpresa(nombre, local.historial.get(id), undefined, ca),
+      conMarca(tituloEmpresa(nombre, ca, false)),
+      descripcionEmpresa(nombre, local.historial.get(id), undefined, ca, false),
       (ca ? '/ca' : '') + '/empresa/' + id + '/',
     )
 }
@@ -210,14 +210,14 @@ for (const ca of [false, true]) {
   descriptions.clear()
   for (const b of local.brechas)
     verificarTextos(
-      conMarca(tituloBrecha(b, false, local.historial.get(b.empresa).length)),
-      descripcionBrecha(b, false),
+      conMarca(tituloBrecha(b, false, true, local.historial.get(b.empresa).length)),
+      descripcionBrecha(b, false, true),
       '/en/breach/' + slug(b) + '/',
     )
   for (const { id, nombre } of empresas)
     verificarTextos(
-      conMarca(tituloEmpresa(nombre, false)),
-      descripcionEmpresa(nombre, local.historial.get(id), undefined, false),
+      conMarca(tituloEmpresa(nombre, false, true)),
+      descripcionEmpresa(nombre, local.historial.get(id), undefined, false, true),
       '/en/company/' + id + '/',
     )
 }
