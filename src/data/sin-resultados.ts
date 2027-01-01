@@ -45,7 +45,7 @@ export function sinResultados(
     t(
       '<p>Eso no significa que no la haya habido: solo recogemos los casos que hemos podido documentar. Si has recibido un aviso o conoces una fuente, <a href="/avisar/">cuéntanoslo</a>.</p>',
       '<p>Això no vol dir que no n’hi hagi hagut cap. Només recollim els casos que hem pogut documentar. Si has rebut un avís o coneixes una font, <a href="/ca/avisar/">explica’ns-ho</a>.</p>',
-      '<p>That does not mean there have not been any: we only collect cases we have been able to document. If you have received a notice or know a source, <a href="/en/avisar/">tell us</a>.</p>',
+      '<p>That does not mean there have not been any: we only collect cases we have been able to document. If you have received a notice or know a source, <a href="/en/report/">tell us</a>.</p>',
     ) +
     `<p><a href="${todas}">${t('Ver todo el registro', 'Mostra tot el registre', 'See the full registry')}</a></p></div>`
   )

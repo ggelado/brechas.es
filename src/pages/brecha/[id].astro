@@ -95,7 +95,7 @@ const ultimoDia = b.cronologia.at(-1)?.dia
           {avisoDel(b.fecha, ca, en)}<time datetime={b.fecha}>{fecha(b.fecha, false, ca, en)}</time>
         </span>
         <div class="rating">
-          <span class="sr">{t('Riesgo', 'Risc', 'Risk')}</span> <Riesgo nivel={b.riesgo, ca, en} soloIcono />
+          <span class="sr">{t('Riesgo', 'Risc', 'Risk')}</span> <Riesgo nivel={b.riesgo} soloIcono />
           <button type="button" class="ayuda" popovertarget="ayuda-riesgo" aria-label={t('Qué significa el riesgo', 'Què significa el risc', 'What does the risk mean')}>?</button>
         </div>
       </div>

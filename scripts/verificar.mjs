@@ -204,6 +204,23 @@ for (const ca of [false, true]) {
       (ca ? '/ca' : '') + '/empresa/' + id + '/',
     )
 }
+for (const en of [true]) {
+  const local = traducirRegistroEn(registro)
+  titles.clear()
+  descriptions.clear()
+  for (const b of local.brechas)
+    verificarTextos(
+      conMarca(tituloBrecha(b, false, local.historial.get(b.empresa).length)),
+      descripcionBrecha(b, false),
+      '/en/breach/' + slug(b) + '/',
+    )
+  for (const { id, nombre } of empresas)
+    verificarTextos(
+      conMarca(tituloEmpresa(nombre, false)),
+      descripcionEmpresa(nombre, local.historial.get(id), undefined, false),
+      '/en/company/' + id + '/',
+    )
+}
 console.log(brechas.length + ' brechas de ' + empresas.length + ' empresas')
 // Avisa sin fallar: una revisión atrasada no debe impedir publicar.
 const hoy = new Date().toISOString().slice(0, 10)

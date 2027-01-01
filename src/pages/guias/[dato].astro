@@ -82,7 +82,7 @@ const casos = brechas.filter((b) => b.expuestos.includes(dato))
     <h2>{t('Últimas brechas con este dato', 'Darreres bretxes amb aquesta dada', 'Latest breaches with this data')}</h2>
     <p>
       {en
-        ? <>There are {casos.length} {casos.length === 1 ? 'breach that could have exposed it' : 'breaches that could have exposed it}. The most recent:</>
+        ? <>There are {casos.length} {casos.length === 1 ? 'breach that could have exposed it' : 'breaches that could have exposed it'}. The most recent:</>
         : ca ? <>Al registre hi ha {casos.length} {casos.length === 1 ? 'bretxa que la va poder exposar' : 'bretxes que la van poder exposar'}. Les més recents:</> :
           <>En el registro hay {casos.length} {casos.length === 1 ? 'brecha que pudo' : 'brechas que pudieron'} exponerlo. Las más recientes:</>}
     </p>

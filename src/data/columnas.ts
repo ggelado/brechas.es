@@ -98,7 +98,7 @@ const columnasDe = (vista: Vista): Columna<never>[] =>
 const sentidos = ['asc', 'desc'] as const
 function buscar<T>(columnas: Columna<T>[], valor: string) {
   for (const { orden } of columnas)
-    if (orden && orden.valor === valor) return orden
+    for (const sentido of sentidos) if (orden?.[sentido].valor === valor) return { ...orden, sentido }
   return undefined
 }
 
@@ -141,5 +141,5 @@ export function cabecera(
     }
     return `<span${clase ? ` class="${clase}"` : ''}>${contenido}${extra?.(ca, en) ?? ''}</span>`
   })
-  return celdas.join('')
+  return `<div class="head grid">${celdas.join('')}</div>`
 }

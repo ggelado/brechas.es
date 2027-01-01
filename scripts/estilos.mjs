@@ -1,6 +1,6 @@
 import { glob, readFile, writeFile } from 'node:fs/promises'
 
-import { enCa, seccionesCa, idioma, sinIdioma } from '../src/data/idioma.ts'
+import { enCa, enEn, seccionesCa, seccionesEn, idioma, sinIdioma } from '../src/data/idioma.ts'
 
 // Solo se leen módulos locales emitidos por Vite. Sigue las importaciones estáticas, nunca import().
 async function dependencias(src, dir, vistos, hints) {
@@ -25,9 +25,18 @@ export async function estilos({ dir }, hashTema, versionBuild) {
   headers = headers.replace(directiva, `${directiva} '${hashTema}'`)
 
   // Las dos versiones de la misma página tienen idénticas políticas de caché y seguridad.
-  const traducibles = new Set([...Object.keys(seccionesCa), 'rss.xml', 'site.webmanifest', 'datos'])
+  const traducibles = new Set([
+    ...Object.keys(seccionesCa),
+    ...Object.keys(seccionesEn),
+    'rss.xml',
+    'site.webmanifest',
+    'datos',
+  ])
   for (const [bloque, ruta] of headers.matchAll(/^(\/\S+)(?:\n {2}[^\n]+)+/gm)) {
-    if (traducibles.has(ruta.split('/')[1])) headers += '\n' + enCa(ruta) + bloque.slice(ruta.length)
+    if (traducibles.has(ruta.split('/')[1])) {
+      headers += '\n' + enCa(ruta) + bloque.slice(ruta.length)
+      headers += '\n' + enEn(ruta) + bloque.slice(ruta.length)
+    }
   }
   headers += '\n'
 
@@ -36,7 +45,7 @@ export async function estilos({ dir }, hashTema, versionBuild) {
   for await (const archivo of glob('**/index.html', { cwd: dir })) {
     const ruta = '/' + archivo.replaceAll('\\', '/').slice(0, -'index.html'.length)
     const clave = ruta.replace(
-      /^\/(brecha|empresa|guias|ca\/bretxa|ca\/empresa|ca\/guies)\/.*$/,
+      /^\/(brecha|empresa|guias|ca\/bretxa|ca\/empresa|ca\/guies|en\/breach|en\/company|en\/guides)\/.*$/,
       '/$1/*',
     )
     const bloque = `\n${clave}\n`
@@ -74,6 +83,8 @@ export async function estilos({ dir }, hashTema, versionBuild) {
     grupo.push(linea)
     if (traducibles.has(desde.split('/')[1]) && hasta?.startsWith('/'))
       grupo.push([enCa(desde), enCa(hasta), codigo].join(' '))
+    if (traducibles.has(desde.split('/')[1]) && hasta?.startsWith('/'))
+      grupo.push([enEn(desde), enEn(hasta), codigo].join(' '))
   }
   await writeFile(archivo, [...fijas, ...patrones].join('\n') + '\n')
 }

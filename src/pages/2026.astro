@@ -72,7 +72,7 @@ const titulo = t('La huella de 2026', 'L’empremta del 2026', 'The 2026 footpri
 
 <Layout
   anuario
-  title={titulo + t(' · Brechas de security en España', ' · Bretxes de seguretat a Espanya', ' · Security breaches in Spain')}
+  title={titulo + t(' · Brechas de seguridad en España', ' · Bretxes de seguretat a Espanya', ' · Security breaches in Spain')}
   description={en
     ? 'An interactive tour of the ' + a.total + ' breach notices of 2026 in Spain. Explore sectors, data at risk and how long it took to notify.'
     : ca ? 'Un recorregut interactiu pels ' + a.total + ' avisos de bretxes del 2026 a Espanya. Explora els sectors, les dades en risc i quant es va trigar a avisar.'
@@ -300,7 +300,7 @@ const titulo = t('La huella de 2026', 'L’empremta del 2026', 'The 2026 footpri
             'Choose the companies you are a customer of and cross-reference their notices from all years. The list is saved only on your device.')})</p>
           <div class="salidas">
             <a class="accion" href={enlace('/mis-empresas/')}>{t('Revisar mis empresas', 'Revisar les meves empreses', 'Review my companies')} <Icon name="arrow" size={20} /></a>
-            <a class="detalle-anual" href={lista}>{t('Ver los ', 'Veure els ', 'View the ')}{a.total} {t('notices', 'avisos', 'notices')} <Icon name="arrow" /></a>
+            <a class="detalle-anual" href={lista}>{t('Ver los ', 'Veure els ', 'View the ')}{a.total} {t('avisos', 'avisos', 'notices')} <Icon name="arrow" /></a>
           </div>
         </div>
         <div class="lamina">
@@ -391,7 +391,7 @@ const titulo = t('La huella de 2026', 'L’empremta del 2026', 'The 2026 footpri
     <h2 id="titulo-sectores">{t('Avisos por sector', 'Avisos per sector', 'Notices by sector')}</h2>
     <ul>
       {a.sectores.map(({ sector,cantidad })=>(
-        <li><a href={ruta('brechas', { anio, sector: claveSector(sector) }, ca)}>
+        <li><a href={ruta('brechas', { anio, sector: claveSector(sector) }, ca, en)}>
           <NombreSector sector={sector} ca={ca} en={en} /><strong>{cantidad}</strong>
         </a></li>
       ))}

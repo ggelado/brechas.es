@@ -204,6 +204,8 @@ export const tituloEmpresa = (entidad: string, ca = false, en = false) => {
 
 }
 
+const lista = /* @__PURE__ */ new Intl.ListFormat('es')
+const llista = /* @__PURE__ */ new Intl.ListFormat('ca')
 const listaEn = /* @__PURE__ */ new Intl.ListFormat('en')
 
 /** «2 de riesgo alto y 5 de riesgo medio». */
