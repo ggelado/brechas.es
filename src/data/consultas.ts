@@ -86,7 +86,7 @@ function filtrarEn(
 
 // Las respuestas completas y parciales comparten las mismas filas y recuentos.
 export async function listado(vista: Vista, filtros: Filtros, ca = false, en = false) {
-  const indice = await leerIndice(ca)
+  const indice = await leerIndice(ca, en)
   const brechas = filtrarEn(indice, filtros)
   const listaSectores = indice.sectores()
   const recuento = contar(brechas)

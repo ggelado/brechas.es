@@ -261,7 +261,7 @@ async function cargarDesdeDB() {
   }
   const indice: CopiaIndice = {
     v,
-    e: (entidadesRes.results as (Entidad & { participacionCa: string | null })[]).map((e) => [
+    e: (entidadesRes.results as (Entidad & { participacionCa: string | null; participacionEn: string | null })[]).map((e) => [
       e.id,
       e.nombre,
       e.sector,
@@ -270,6 +270,7 @@ async function cargarDesdeDB() {
       e.publica,
       e.participacion_publica,
       e.participacionCa ?? e.participacion_publica,
+      e.participacionEn ?? e.participacion_publica,
     ]),
     b: brechasRaw.map((b) => [
       b.empresa,
@@ -314,6 +315,7 @@ function construirIndice(copia: CopiaIndice, ca = false, en = false): Indice {
     ibex35,
     gran_empresa,
     publica,
+    participacion_publica,
     participacionCa,
     participacionEn,
   ] of copia.e)
@@ -324,7 +326,7 @@ function construirIndice(copia: CopiaIndice, ca = false, en = false): Indice {
       ibex35,
       gran_empresa,
       publica,
-      participacion_publica: en ? participacionEn : ca ? participacionCa : participacion,
+      participacion_publica: en ? participacionEn : ca ? participacionCa : participacion_publica,
     })
 
   const brechas: Entrada[] = new Array(copia.b.length)
@@ -477,7 +479,7 @@ function construirDetalles(copia: CopiaDetalle): Detalles {
 async function obtenerCopiaIndice(actual: string): Promise<CopiaIndice> {
   const enCache = await recuperar<CopiaIndice>('i:' + actual)
   if (enCache) return enCache
-  const enKv = await recuperarKV<CopiaIndice>('i4:' + actual)
+  const enKv = await recuperarKV<CopiaIndice>('i5:' + actual)
   if (enKv) {
     guardar('i:' + actual, enKv)
     return enKv

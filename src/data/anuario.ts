@@ -32,7 +32,7 @@ export function resumenAnual<T extends Aviso>(registro: T[]) {
 }
 
 /** Un aviso equivale a una ficha. Varias entidades pueden compartir un mismo incidente. */
-export function anuario<T extends Ficha>(registro: T[]) {
+export function anuario<T extends Ficha>(registro: T[], en = false) {
   const resumen = resumenAnual(registro)
   const { fichas } = resumen
   const entidades = [...Map.groupBy(fichas, (b) => b.empresa).values()]
@@ -42,7 +42,7 @@ export function anuario<T extends Ficha>(registro: T[]) {
   const maximo = Math.max(...meses.map((mes) => mes.length))
   const sectores = [...Map.groupBy(fichas, (b) => b.sector)]
     .map(([sector, lista]) => ({ sector, cantidad: lista.length }))
-    .sort((a, b) => b.cantidad - a.cantidad || a.sector.localeCompare(b.sector, 'es'))
+    .sort((a, b) => b.cantidad - a.cantidad || a.sector.localeCompare(b.sector, en ? 'en' : 'es'))
   const categorias = datos
     .map((dato) => ({ dato, cantidad: fichas.filter((b) => b.expuestos.includes(dato)).length }))
     .sort((a, b) => b.cantidad - a.cantidad)

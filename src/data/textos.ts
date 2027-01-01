@@ -88,7 +88,7 @@ export function tituloBrecha(
     const tipo = ca ? 'bretxa' : en ? 'breach' : 'brecha'
     return elegir(
       limites.titulo,
-      `${nombre}: ${tipo} ${ca ? 'de seguretat' : en ? 'data breach' : 'de seguridad'} (${dia})`,
+      `${nombre}: ${tipo} ${ca ? 'de seguretat' : en ? '' : 'de seguridad'} (${dia})`,
       `${nombre}: ${tipo} ${ca ? 'del' : en ? 'on' : 'del día'} ${dia}`,
       `${nombre}: ${tipo} (${dia})`,
       `${nombre} (${dia})`,
@@ -213,7 +213,11 @@ export const porRiesgo = (casos: Pick<Resumen, 'riesgo'>[], ca = false, en = fal
   const partes: string[] = []
   for (let i = 0; i < riesgos.length; i++)
     if (conteo[i])
-      partes.push(`${conteo[i]} de ${en ? 'risk' : ca ? 'risc' : 'riesgo'} ${nivel(riesgos[i], ca, en).toLowerCase()}`)
+      partes.push(
+        en
+          ? `${conteo[i]} ${nivel(riesgos[i], ca, en).toLowerCase()} risk`
+          : `${conteo[i]} de ${ca ? 'risc' : 'riesgo'} ${nivel(riesgos[i], ca, en).toLowerCase()}`,
+      )
   return (en ? listaEn : ca ? llista : lista).format(partes)
 }
 

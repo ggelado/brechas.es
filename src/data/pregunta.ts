@@ -15,7 +15,7 @@ const saludar = (entidad?: string, aviso?: string, ca = false, en = false) => {
   if (en)
     return `To the data protection officer${entidad ? ' of ' + entidad : ''}:\n\nMy name is [name and surname].${aviso ? ` I am writing about the security breach of which you were notified on ${fecha(aviso, false, false, en)}.` : ''}`
   if (ca)
-    return `A l’atenció de la persona responsable de protecció de dades${entitat ? ' (' + entitat + ')' : ''}:\n\nEm dic [nom i cognoms].${aviso ? ` Us escric per la bretxa de seguretat de què es va avisar ${articleData(aviso)}${fecha(aviso, false, true)}.` : ''}`
+    return `A l’atenció de la persona responsable de protecció de dades${entidad ? ' (' + entidad + ')' : ''}:\n\nEm dic [nom i cognoms].${aviso ? ` Us escric per la bretxa de seguretat de què es va avisar ${articleData(aviso)}${fecha(aviso, false, true)}.` : ''}`
   return `A la persona responsable de protección de datos${entidad ? ' de ' + entidad : ''}:\n\nMe llamo [nombre y apellidos].${aviso ? ` Les escribo por la brecha de seguridad de la que se avisó el ${fecha(aviso)}.` : ''}`
 }
 

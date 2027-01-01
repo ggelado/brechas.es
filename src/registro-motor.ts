@@ -203,14 +203,14 @@ function renderLocal(datos: DatosLocales, vista: Vista, filtros: Filtros) {
       (e) => ids.has(e.id) && esInstitucion(e) === (vista === 'instituciones'),
     )
     resultadosHtml = filasEmpresas(
-      ordenar(columnasEntidades, empresas, filtros.orden, ca),
+      ordenar(columnasEntidades, empresas, filtros.orden, ca, en),
       vista,
       filtros,
       ca,
       en,
     )
   } else {
-    resultadosHtml = filasBrechas(ordenar(columnasBrechas, filtradas, filtros.orden, ca), filtros, 6, ca, en)
+    resultadosHtml = filasBrechas(ordenar(columnasBrechas, filtradas, filtros.orden, ca, en), filtros, 6, ca, en)
   }
 
   const vistasHtml = pestanas(vista, filtros, recuento, ca, en)

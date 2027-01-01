@@ -14,7 +14,7 @@ import '../styles/anuario.css'
 export const prerender = true
 
 const { ca, en, t, enlace, lang } = idioma(Astro.url)
-const a = anuario(registro(ca, en).brechas)
+const a = anuario(registro(ca, en).brechas, en)
 const { ancho, trazos } = huellaAnual(a.fichas)
 // Un mismo dibujo para las dos huellas. Los surcos se recorren de fuera hacia dentro.
 const grupos = a.niveles.map(({ cantidad }, i) => {
@@ -158,7 +158,9 @@ const titulo = t('La huella de 2026', 'L’empremta del 2026', 'The 2026 footpri
         <div class="texto">
           <h2 id="tit-3"><strong>{a.entidades}</strong> {t('entidades', 'entitats', 'entities')}</h2>
           <p class="bajada">
-            {ca
+            {en
+              ? 'There are notices from ' + a.empresas + ' companies and ' + a.instituciones + ' institutions. ' + a.reiteradas + (a.reiteradas === 1 ? ' entity appears' : ' entities appear') + ' more than once during the year.'
+              : ca
               ? 'Hi ha avisos de ' + a.empresas + ' empreses i ' + a.instituciones + ' institucions. ' + a.reiteradas + (a.reiteradas === 1 ? ' entitat apareix' : ' entitats apareixen') + ' més d’un cop durant l’any.'
               : 'Hay avisos de ' + a.empresas + ' empresas y ' + a.instituciones + ' instituciones. ' + a.reiteradas + (a.reiteradas === 1 ? ' entidad aparece' : ' entidades aparecen') + ' más de una vez en el año.'}
           </p>
