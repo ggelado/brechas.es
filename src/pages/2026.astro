@@ -30,7 +30,7 @@ const mesLargo = new Intl.DateTimeFormat(en ? 'en-GB' : lang + '-ES', { month: '
 const meses = a.meses.map((casos, i) => {
   const nombre = mesLargo.format(new Date(Date.UTC(Number(anio), i, 1)))
   const n = casos.length
-  const unidad = n === 1 ? t('aviso', 'avís', 'notice') : 'avisos'
+  const unidad = n === 1 ? t('aviso', 'avís', 'notice') : t('avisos', 'avisos', 'notices')
   const texto = unidad + t(' en ', /^[aeiou]/.test(nombre) ? ' a l’' : ' al ', ' in ') + nombre
   return { nombre, casos, etiqueta: n + ' ' + unidad, texto, n }
 })
